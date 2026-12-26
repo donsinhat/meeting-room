@@ -13,12 +13,19 @@ const part = (file) => {
 console.log(`<!-- en -->
 ${part("CHANGELOG.md")}
 
-<!-- ar -->
-${part("CHANGELOG.ar.md")}
-
-<!-- more -->
----
+<!-- end -->
 
 **First time?** Download \`Meeting-Room-${version}.zip\` below, unzip it into a folder that stays and open \`Start here.html\` in it.
 
-**أول مرة؟** حمّل \`Meeting-Room-${version}.zip\` من تحت، وفك ضغطه في مجلد ثابت، وافتح \`ابدأ هنا.html\` من داخله.`);
+---
+
+<div dir="rtl">
+
+<!-- ar -->
+${part("CHANGELOG.ar.md")}
+
+<!-- end -->
+
+**أول مرة؟** حمّل \`Meeting-Room-${version}.zip\` من تحت، وفك ضغطه في مجلد ثابت، وافتح \`ابدأ هنا.html\` من داخله.
+
+</div>`);
