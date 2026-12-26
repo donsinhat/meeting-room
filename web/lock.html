@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151619">
+<meta name="color-scheme" content="dark">
+<title>Meeting Room</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px max(24px,env(safe-area-inset-left));background:#151619;color:#eceef4;font:16px/1.7 system-ui,sans-serif}
+main{width:100%;max-width:340px}
+svg{width:56px;height:56px;border-radius:14px;display:block;margin-bottom:20px}
+h1{font-size:22px;line-height:1.4;margin:0 0 8px}
+p{margin:0 0 20px;color:#a0a6b2}
+ol{margin:0;padding-inline-start:22px;color:#eceef4}
+li{margin-bottom:8px}
+b{font-weight:600;color:#96baff}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" fill="#23262c"/><g stroke="#96baff" stroke-width="6" stroke-linecap="round"><path d="M28 43v10M38 35v26M48 26v44M58 37v22M68 42v12"/></g></svg>
+<div id="view" role="status"></div>
+</main>
+<script>
+const en = !/^ar\b/i.test(navigator.language || "ar");
+if (en) { document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; }
+const say = (ar, other) => (en ? other : ar), view = document.getElementById("view");
+const steps = `<ol><li>${say("افتح Meeting Room على الكمبيوتر", "Open Meeting Room on the computer")}</li><li>${say("ادخل <b>الإعدادات</b> ثم <b>الجوال</b>", "Go to <b>Settings</b>, then <b>Phone</b>")}</li><li>${say("اضغط <b>ربط جوال</b> وصوّر الباركود", "Press <b>Pair a phone</b> and scan the code")}</li></ol>`;
+const show = (title, text, more = "") => { view.innerHTML = `<h1>${title}</h1><p>${text}</p>${more}`; };
+async function start() {
+  const code = /^#pair=([0-9a-f]{64})$/.exec(location.hash)?.[1];
+  // The code works once. Take it out of the address bar and the history first.
+  history.replaceState(null, "", "/");
+  if (!code) return show(say("هذا الجوال غير مربوط", "This phone is not paired"), say("اربطه مرة واحدة من الكمبيوتر.", "Pair it once from the computer."), steps);
+  show(say("جارٍ الربط…", "Pairing…"), say("لحظة وتفتح اجتماعاتك.", "Your meetings will open in a moment."));
+  try {
+    const r = await fetch("/pair", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code }) });
+    if (r.ok) return location.replace("/");
+    show(say("انتهت صلاحية الباركود", "This code has expired"), say("كل باركود يعمل مرة واحدة خلال خمس دقائق.", "Each code works once, within five minutes."), steps);
+  } catch {
+    show(say("تعذّر الوصول للكمبيوتر", "Could not reach the computer"), say("تأكد أن الكمبيوتر يعمل وأن Tailscale متصل على الجوال، ثم صوّر باركودًا جديدًا.", "Check that the computer is on and Tailscale is connected on this phone, then scan a new code."));
+  }
+}
+addEventListener("hashchange", start);
+start();
+</script>
+</body></html>

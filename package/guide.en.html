@@ -1,0 +1,122 @@
+<h1>Start here</h1>
+<p class="lead">One meeting with Claude, Codex and Gemini in it. Ask once, get an answer from each, let them read each other, and put it to a vote when you are torn.</p>
+<figure><img src="{{meeting}}" alt="A meeting with one question and three replies from three participants"><figcaption>One question, three opinions. The meeting in the picture is made up.</figcaption></figure>
+<nav aria-label="Contents"><ol>
+<li><a href="#need">What you need</a></li><li><a href="#agent">Let an assistant set it up</a></li><li><a href="#manual">Or do it yourself</a></li><li><a href="#open">First start</a></li><li><a href="#update">Updates and older versions</a></li><li><a href="#meet">First meeting</a></li><li><a href="#extra">Optional extras</a></li><li><a href="#privacy">Your data and your plan</a></li><li><a href="#trouble">If something goes wrong</a></li>
+</ol></nav>
+
+<h2 id="need">What you need</h2>
+<div class="scroll"><table>
+<tr><th>What</th><th>Why</th></tr>
+<tr><td>Windows 10 or 11</td><td>The app runs on Windows only for now.</td></tr>
+<tr><td>At least one of Claude Code, Codex or Antigravity</td><td>The participants come from these tools, <strong>on your own plan</strong>. The first brings Claude, the second GPT, the third Gemini. One is enough, and it can bring several models. Two or three make a better discussion.</td></tr>
+<tr><td>Node.js, and Chrome or Edge</td><td>So participants can search the web. Discussion works without it.</td></tr>
+</table></div>
+<p>Unzip the file first and put the whole folder somewhere it can stay, not in a temporary folder or Downloads. The app saves your meetings beside itself, so do not run it from inside the ZIP.</p>
+<div class="note"><p><strong>Mind OneDrive.</strong> On many computers the Desktop and Documents folders are uploaded to it, and your meetings would go along. If yours does that, put the folder directly in your own folder under <span dir="ltr">C:\Users</span>.</p></div>
+
+<h2 id="agent">The easy way: let an assistant set it up</h2>
+<p>If you have Claude Code or Codex, it can check your computer, install what is missing and walk you through the rest.</p>
+<p><strong>You have neither?</strong> Install the one that matches your plan from <a href="#manual">the section below</a>, sign in, then come back here and let it do the rest.</p>
+<ol>
+<li>Open the app's folder, click the address bar at the top, type <kbd>powershell</kbd> and press Enter.</li>
+<li>Type <kbd>claude</kbd> or <kbd>codex</kbd> and press Enter.</li>
+<li>Paste this request:</li>
+</ol>
+<div class="cmd say"><code>Read AGENT.md in this folder and set up Meeting Room on this computer for me. Explain each step simply and ask me before you install anything.</code><button>Copy</button></div>
+<p>You sign in yourself. The assistant does not need your passwords and will not ask for them.</p>
+
+<h2 id="manual">Or do it yourself</h2>
+<p>Type <kbd>PowerShell</kbd> in the Start menu and open it. Install the tool that matches your plan. These commands come from the makers' own pages.</p>
+<h3>Claude Code</h3>
+<p>Needs a paid Claude plan. Install it, open a new PowerShell window, type <kbd>claude</kbd> and sign in. <a href="https://code.claude.com/docs/en/setup">Official page</a></p>
+<div class="cmd"><code>irm https://claude.ai/install.ps1 | iex</code><button>Copy</button></div>
+<h3>Codex</h3>
+<p>Works with a ChatGPT plan. Afterwards open a new window, type <kbd>codex</kbd> and sign in. <a href="https://github.com/openai/codex">Official page</a></p>
+<div class="cmd"><code>irm https://chatgpt.com/codex/install.ps1 | iex</code><button>Copy</button></div>
+<h3>Antigravity</h3>
+<p>Works with a Google account. Afterwards open a new window, type <kbd>agy</kbd> and sign in. <a href="https://antigravity.google/docs">Official page</a></p>
+<div class="cmd"><code>irm https://antigravity.google/cli/install.ps1 | iex</code><button>Copy</button></div>
+<h3>Node.js</h3>
+<p>Download the LTS version (20 or newer) from <a href="https://nodejs.org/en/download">nodejs.org</a> and keep the default options.</p>
+
+<h2 id="open">First start</h2>
+<p><strong>Coming from an older version?</strong> <a href="#update">Bring your meetings along</a> before you open the new one.</p>
+<ol>
+<li>Open <strong>Meeting Room.exe</strong>.</li>
+<li>Windows may show a blue warning, because the app is new and not signed. If you trust where you got it, choose “More info”, then “Run anyway”.</li>
+<li>No way to continue? Then Smart App Control in Windows 11 is probably on, and it blocks every unsigned app. Do not turn it off for this one.</li>
+<li>Go to <strong>Settings → Accounts</strong>. Green means ready. “Missing” means not installed.</li>
+</ol>
+<figure><img src="{{accounts}}" alt="The Accounts page with two tools ready and one missing"><figcaption>Claude Code and Codex are ready here and Antigravity is missing. One is enough.</figcaption></figure>
+<p>If you install a tool or sign in while the app is open, press “Refresh models”.</p>
+
+<h2 id="update">Updates and older versions</h2>
+<p>The app tells you about a new version with a dot on the Settings button. Go to <strong>Settings → Data</strong> and press “Update now”. It does the rest. Your meetings stay as they are, and the previous version is kept in <kbd>update\previous</kbd>.</p>
+<p><strong>Want the previous version back?</strong> Close the app and copy what is in <kbd>update\previous</kbd> into the app folder, over what is there. Do not run it where it lies, because your meetings are not with it.</p>
+<h3>Is your version older than 1.0.0?</h3>
+<p>It has no update button, so you move your meetings yourself this once. Your meetings, settings and paired phones are all in the <kbd>data</kbd> folder beside the old version:</p>
+<ol>
+<li>Close the old version.</li>
+<li>Unzip the new one into a folder of its own, not over the old one, and do not open it yet.</li>
+<li>Copy the whole <kbd>data</kbd> folder from the old version and paste it into the new folder. If you use local dictation, copy the <kbd>voice-runtime</kbd> folder as well.</li>
+<li>Open the new version and check that your meetings are there.</li>
+</ol>
+<p>Keep the old version until you are sure, then delete it. Do not work in both at once, because each has its own meetings.</p>
+<p><strong>Opened the new one before copying?</strong> Close it, rename its <kbd>data</kbd> folder to <kbd>data-new</kbd> and go on from step 3.</p>
+
+<h2 id="meet">First meeting</h2>
+<ol>
+<li>The participants are on the right. They join on their own when their tools are ready. Press <strong>Add participant</strong> for more.</li>
+<li>Write your question at the bottom and press Enter. Everyone answers.</li>
+<li>Only want one of them? Start with <kbd>@</kbd> and pick a name.</li>
+<li>Torn? Press <strong>Poll</strong>. Each one votes and says why.</li>
+</ol>
+<figure><img src="{{poll}}" alt="The result of a vote between two names"><figcaption>In a blind vote each participant decides before seeing the others.</figcaption></figure>
+<div class="scroll"><table>
+<tr><th>Button</th><th>What it does</th></tr>
+<tr><td>Independent</td><td>Changes how they reply: independently, taking turns, or replying and then discussing. For a discussion you choose the number of rounds, or let them talk until they are done and get the outcome.</td></tr>
+<tr><td>The eye beside a participant</td><td>Shows the page that they are browsing.</td></tr>
+<tr><td>Project</td><td>Links a folder that they can read. You see every edit before it is saved.</td></tr>
+<tr><td>Minutes</td><td>Sums up the discussion and the decisions. You can export or print it.</td></tr>
+</table></div>
+
+<h2 id="extra">Optional extras</h2>
+<details><summary>From your phone</summary>
+<p>Open the same meetings from your phone while you are out, as long as the computer is on and the app is open.</p>
+<ol>
+<li>Install <a href="https://tailscale.com/download">Tailscale</a> on the computer and the phone, with the same account.</li>
+<li>On its <a href="https://console.tailscale.com/admin/dns">DNS page</a> turn on MagicDNS and HTTPS Certificates. This writes the computer's name in a public log for good. If the name contains yours and you mind, change it on the Machines page first.</li>
+<li>In the app go to <strong>Settings → Phone</strong>, turn it on, press “Pair a phone” and scan the code with your phone's camera.</li>
+</ol>
+<figure><img src="{{pair}}" alt="The pairing code in Settings"><figcaption>Each code works once. The one in the picture opens nothing.</figcaption></figure>
+<figure class="phone"><img src="{{phone}}" alt="The same meeting on a phone"></figure>
+</details>
+<details><summary>Dictation</summary>
+<p>Under <strong>Settings → Voice</strong> you can choose a service and use your own key for it.</p>
+<p><strong>Local dictation</strong> turns Arabic speech into text without it leaving your computer. It takes about 1 GB and more steps, so ask the assistant for it. The steps are in part 7 of AGENT.md.</p>
+</details>
+
+<h2 id="privacy">Your data and your plan</h2>
+<ul>
+<li><strong>Your meetings stay on your computer,</strong> in the <kbd>data</kbd> folder beside the app, unencrypted. Do not send that folder to anyone.</li>
+<li><strong>Your questions go to the participants' providers</strong> through their own tools, as if you had typed them there. Search terms go to a search service, Parallel or Exa.</li>
+<li><strong>Every question counts against your plan.</strong> Three participants mean three requests, and “Replies, then discussion” adds more with each round. The number is shown under the message box. If you let them talk until they are done there is no set number: they stop by themselves when nobody has anything to add, and you can stop them or ask for the outcome sooner.</li>
+<li>When it opens, and once a day, the app asks the project page on GitHub for the number of the latest version and sends nothing about you. You can switch this off under Settings → Data.</li>
+<li>Do not link a folder that contains passwords or secrets.</li>
+</ul>
+<p>To remove the app, close it and delete the folder. If you saved a voice key, delete it first under Settings → Voice.</p>
+
+<h2 id="trouble">If something goes wrong</h2>
+<div class="scroll"><table>
+<tr><th>What you see</th><th>What to do</th></tr>
+<tr><td>The app does not open</td><td>Install <a href="https://developer.microsoft.com/microsoft-edge/webview2/">WebView2</a> from Microsoft and check that the folder is not inside a ZIP.</td></tr>
+<tr><td>The new version does not have your meetings</td><td>They are in the <kbd>data</kbd> folder of the old version. <a href="#update">Bring them along like this</a>.</td></tr>
+<tr><td>A tool is installed but shows 0 models</td><td>Open it once in PowerShell and sign in, then press “Refresh models”.</td></tr>
+<tr><td>Participants do not search the web</td><td>Install or update Node.js, and leave the <kbd>browser</kbd> folder where it is.</td></tr>
+<tr><td>Your account reached its usage limit</td><td>That is your plan's limit with that provider. Wait, or go on with another participant.</td></tr>
+</table></div>
+<p>This command, run from inside the folder, lists what your computer lacks. It only looks and changes nothing:</p>
+<div class="cmd"><code>powershell -NoProfile -ExecutionPolicy Bypass -File check.ps1</code><button>Copy</button></div>
+<p><kbd>OK</kbd> means present, <kbd>MISSING</kbd> required and absent, and a dash <kbd>-</kbd> absent but optional. <kbd>PARTLY</kbd> means present with something left to do, which the same line tells you. If you see <kbd>STOP FIRST</kbd>, solve what its line says before going on. If a line is unclear, paste it to any AI assistant and ask.</p>
+<div class="note"><p>{{report}}</p></div>

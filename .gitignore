@@ -1,0 +1,16 @@
+/data/
+/update/
+/target/
+*.exe
+*.sqlite*
+/voice-runtime/
+/browser/node_modules/
+/web/node_modules/
+/web/room.html
+*.log
+*.pdb
+.env
+.env.*
+__pycache__/
+*.pyc
+*.zip

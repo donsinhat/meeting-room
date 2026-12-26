@@ -1,0 +1,29 @@
+name: Problem · مشكلة
+description: Something does not work · شيء ما يشتغل
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This page is public. Leave out private text, your `data` folder, keys and pairing codes. For a security problem use **Security → Report a vulnerability** instead.
+
+        هذي الصفحة عامة. لا تحط كلام خاص، ولا مجلد `data`، ولا مفاتيح أو باركود الربط. إذا كانت مشكلة أمنية استخدم **Security ← Report a vulnerability**.
+  - type: input
+    id: version
+    attributes:
+      label: Version · رقم الإصدار
+      description: Settings → Data · الإعدادات ← البيانات
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do, and what happened? · وش سويت، ووش صار؟
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: Result of check.ps1, if the app does not start · نتيجة check.ps1 إذا البرنامج ما يفتح
+      description: It shows folder paths that may contain your name. Remove them first · تطلع فيها مسارات ممكن فيها اسمك، احذفها أول
+      render: text
