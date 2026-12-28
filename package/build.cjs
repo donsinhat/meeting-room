@@ -91,7 +91,7 @@ const line = "\n\n" + "=".repeat(78) + "\n\n";
 fs.writeFileSync(
   path.join(folder, "NOTICES.txt"),
   [
-    "Meeting Room contains the following third party work. Names and logos of Claude, OpenAI Codex and\nGoogle Antigravity belong to their owners. This app is not made or endorsed by them.",
+    "Meeting Room contains the following third party work. Names and logos of Claude, OpenAI Codex,\nGoogle Antigravity and Meta Muse Code belong to their owners. This app is not made or endorsed by them.",
     fs.readFileSync(path.join(root, "web", "NOTICES.txt"), "utf8").trim(),
     "playwright-core\n\n" + texts(path.join(helper, "node_modules", "playwright-core")).join("\n\n"),
     ...[...shared].map(([text, who]) => who.join(", ") + "\n\n" + text),

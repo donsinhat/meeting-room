@@ -2,6 +2,8 @@ use super::*;
 use std::collections::VecDeque;
 use tokio::io::{AsyncBufReadExt, BufReader, Lines};
 use tokio::process::{Child, ChildStdin, ChildStdout};
+#[path = "muse.rs"]
+pub(crate) mod muse;
 #[cfg(test)]
 #[path = "tab_tests.rs"]
 mod tests;
@@ -16,6 +18,8 @@ struct Session {
     provider: String,
     thread: String,
     effort: String,
+    // Only host project exchanges during the current Muse reply.
+    muse_messages: Vec<V>,
     seq: u64,
     browser: Option<browser::Access>,
     tab: Option<tab::Tab>,
@@ -142,7 +146,7 @@ fn has_control(text: &str) -> bool {
 
 impl Session {
     async fn write(&mut self, mut v: V) -> R<()> {
-        if self.provider == "GeminiACP" {
+        if matches!(self.provider.as_str(), "GeminiACP" | "Muse") {
             v["jsonrpc"] = json!("2.0");
         }
         self.input
@@ -270,6 +274,7 @@ impl Session {
             provider: provider.to_owned(),
             thread: String::new(),
             effort,
+            muse_messages: Vec::new(),
             seq: 0,
             browser: None,
             tab: None,
@@ -306,6 +311,12 @@ impl Session {
         let levels = m["levels"].as_array().ok_or("جهد غير معروف")?;
         if !(levels.is_empty() && effort.is_empty()) && !levels.contains(&json!(effort)) {
             return Err("جهد غير مدعوم".into());
+        }
+        if provider == "Muse" {
+            if v.get("browser").is_some() {
+                return Err(muse::NO_BROWSER.into());
+            }
+            return muse::start(a, id).await;
         }
         let agy_id = if effort.is_empty() {
             id.to_owned()
@@ -485,6 +496,7 @@ impl Session {
             .filter(|b| b.len() <= 350000)
             .ok_or("الرسالة كبيرة")?;
         self.learn(a).await?;
+        self.muse_messages.clear();
 
         if self.browser.is_some() && !self.web() {
             let generated = self.generate(ws, body, true).await;
@@ -660,6 +672,13 @@ impl Session {
             )
         };
         match self.provider.as_str() {
+            "Muse" => {
+                let text = attend(ws, false, muse::complete(self, &prompt)).await??;
+                if !project_step && has_control(&text) {
+                    return Err(failure::MALFORMED.into());
+                }
+                return Ok(text);
+            }
             "Codex" => {
                 let mut params=json!({"threadId":self.thread,"input":[{"type":"text","text":prompt}]});
                 if let Some(tab)=&self.tab{

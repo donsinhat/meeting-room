@@ -4,7 +4,7 @@
 
 # Meeting Room
 
-<p dir="rtl">اجتماع واحد فيه Claude وCodex وGemini.<br>تسأل مرة ويرد كل واحد برأيه، ويقرؤون ردود بعض ويتناقشون ويصوّتون.</p>
+<p dir="rtl">اجتماع واحد فيه Claude وCodex وGemini وMuse.<br>تسأل مرة ويرد كل واحد برأيه، ويقرؤون ردود بعض ويتناقشون ويصوّتون.</p>
 
 <p dir="rtl"><b><a href="../../releases/latest">تحميل لويندوز</a></b> · <a href="README.md">English</a> · <a href="CHANGELOG.ar.md">وش الجديد</a></p>
 
@@ -14,7 +14,9 @@
 
 ![اجتماع فيه سؤال واحد وثلاثة ردود](package/images/ar/meeting.png)
 
-برنامج مجاني لويندوز يشغّل الأدوات الرسمية المثبّتة عندك، Claude Code وOpenAI Codex وGoogle Antigravity، ويجمع ردودها في غرفة واحدة. يستخدم تسجيل دخولك في هذه الأدوات على جهازك. ليس للبرنامج حساب ولا خادم ولا تتبّع.
+برنامج مجاني لويندوز يشغّل الأدوات الرسمية المثبّتة عندك، Claude Code وOpenAI Codex وGoogle Antigravity وMeta Muse Code، ويجمع ردودها في غرفة واحدة. يستخدم تسجيل دخولك في هذه الأدوات على جهازك. ليس للبرنامج حساب ولا خادم ولا تتبّع.
+
+**عندك [اشتراك Muse Code](https://dev.meta.ai/docs/muse-code/subscriptions)؟** ثبّت آخر إصدار من [أداة ويندوز](https://dev.meta.ai/docs/muse-code)، ثم شغّل `muse login` وسجّل دخولك بحساب ميتا المشترك. تحقّق من الحصة بأمر `muse usage`، ثم اختر **الإعدادات ← الحسابات ← تحديث النماذج** وبعدها **إضافة مشارك ← Muse Code**. ما تحتاج مفتاح API. يتحقق البرنامج من الاشتراك قبل الطلب ويعطّل مشاركة المحتوى للتدريب في طلباته. يستقبل Muse سياق الاجتماع الأخير ويرد بنص يصل إلى ١٠٢٤ توكن بدون متصفح أو أدواته المحلية.
 
 ## وش تقدر تسوي
 
@@ -34,7 +36,7 @@
 ## وش تحتاج
 
 - ويندوز 10 (1809) أو 11 بمعمارية 64 بت، مع [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). موجود أصلًا في ويندوز 11.
-- أداة واحدة على الأقل من [Claude Code](https://code.claude.com/docs/en/setup) أو [Codex](https://github.com/openai/codex) أو [Antigravity](https://antigravity.google/docs)، بتسجيل دخول واشتراك خاص بك.
+- أداة واحدة على الأقل من [Claude Code](https://code.claude.com/docs/en/setup) أو [Codex](https://github.com/openai/codex) أو [Antigravity](https://antigravity.google/docs) أو [Muse Code](https://dev.meta.ai/docs/muse-code)، بتسجيل دخول واشتراك خاص بك.
 - للبحث في الويب: Node.js إصدار 20 أو أحدث، مع Chrome أو Edge.
 
 كل سؤال يُحسب من اشتراكاتك. ثلاثة مشاركين يعني ثلاثة طلبات، وكل جولة نقاش تضيف لها حتى ثلاثة. العدد ظاهر قبل الإرسال. وإذا خليتهم براحتهم ما فيه عدد محدد: يوقفون لحالهم إذا ما بقى عند أحد إضافة، وتقدر توقفهم قبلها.
@@ -96,7 +98,7 @@ Copy-Item target\release\meeting-room.exe "Meeting Room.exe"
 </div>
 
 ```text
-window or phone  <->  meeting-room.exe  <->  claude, codex, agy
+window or phone  <->  meeting-room.exe  <->  claude, codex, agy, muse
                       meetings in SQLite     one process per participant
                       project permissions    browser/ (Playwright)
 ```
@@ -160,9 +162,9 @@ cargo test --locked
 
 ## المزوّدون
 
-مشروع مستقل، ليس من صنع Anthropic أو OpenAI أو Google ولا برعايتها. أسماء Claude وClaude Code وOpenAI وCodex وGemini وAntigravity وشعاراتها لأصحابها، وتظهر هنا لبيان ما يعمل معه البرنامج. رسومات الشعارات من [Lobe Icons](https://github.com/lobehub/lobe-icons).
+مشروع مستقل، ليس من صنع Anthropic أو OpenAI أو Google أو Meta ولا برعايتها. أسماء Claude وClaude Code وOpenAI وCodex وGemini وAntigravity وMuse وMuse Code وشعاراتها لأصحابها، وتظهر هنا لبيان ما يعمل معه البرنامج. رسومات الشعارات من [Lobe Icons](https://github.com/lobehub/lobe-icons).
 
-يشغّل البرنامج أدواتهم كما هي، ولا يقرأ تسجيل دخولك أو يحفظه أو ينقله. كل شخص يستخدم حسابه لنفسه. السماح باستخدام اشتراكك من خلال برنامج آخر يحدده المزوّد، فراجع شروطه الحالية: [Anthropic](https://code.claude.com/docs/en/legal-and-compliance) و[OpenAI](https://learn.chatgpt.com/docs/app-server) و[Google](https://antigravity.google/terms).
+يشغّل البرنامج أدواتهم كما هي، ولا يقرأ تسجيل دخولك أو يحفظه أو ينقله. كل شخص يستخدم حسابه لنفسه. السماح باستخدام اشتراكك من خلال برنامج آخر يحدده المزوّد، فراجع شروطه الحالية: [Anthropic](https://code.claude.com/docs/en/legal-and-compliance) و[OpenAI](https://learn.chatgpt.com/docs/app-server) و[Google](https://antigravity.google/terms) و[Meta](https://dev.meta.ai/docs/muse-code/subscriptions).
 
 ## الرخصة
 

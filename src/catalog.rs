@@ -11,10 +11,26 @@ pub fn load(db: &Connection) -> V {
     if let Ok(data) = db.query_row("SELECT data FROM model_inventory WHERE id=1", [], |row| {
         row.get::<_, String>(0)
     }) {
-        if let Ok(V::Array(list)) = serde_json::from_str::<V>(&data)
-            && valid_inventory(&list)
-        {
-            return V::Array(list);
+        if let Ok(V::Array(mut list)) = serde_json::from_str::<V>(&data) {
+            for m in &mut list {
+                if m["provider"] == "Codex"
+                    && m["reservedFor"] == "Muse"
+                    && m["active"] == false
+                    && let Some(id) = m["id"]
+                        .as_str()
+                        .and_then(|s| s.strip_prefix("meeting-room:reserved:"))
+                {
+                    m["id"] = json!(id);
+                    m["provider"] = json!("Muse");
+                    m.as_object_mut().unwrap().remove("reservedFor");
+                }
+                if m["provider"] == "Muse" {
+                    m["active"] = json!(false);
+                }
+            }
+            if valid_inventory(&list) {
+                return V::Array(list);
+            }
         }
         // Keep the database untouched until an explicit refresh. Don't assign historical IDs to a different model.
         return V::Null;
@@ -26,6 +42,28 @@ pub fn load(db: &Connection) -> V {
         {"provider":"Claude","id":"sonnet","name":"Sonnet","levels":[]},
         {"provider":"Gemini","id":"gemini-4-neon","name":"Gemini Neon","levels":[]}
     ])
+}
+
+// 1.0 rejects a catalog containing ANY unfamiliar provider, even when unused.
+// Keep an inactive, namespaced slot in the legacy format so a rollback still
+// opens every meeting. No old CLI can be started for an inactive slot.
+fn for_storage(next: &V) -> String {
+    let mut stored = next.clone();
+    for m in stored
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .filter(|m| m["provider"] == "Muse")
+    {
+        m["provider"] = json!("Codex");
+        m["reservedFor"] = json!("Muse");
+        m["id"] = json!(format!(
+            "meeting-room:reserved:{}",
+            m["id"].as_str().unwrap()
+        ));
+        m["active"] = json!(false);
+    }
+    stored.to_string()
 }
 
 fn valid_inventory(list: &[V]) -> bool {
@@ -48,7 +86,7 @@ fn valid_inventory(list: &[V]) -> bool {
         ) else {
             return false;
         };
-        if !matches!(provider, "Claude" | "Codex" | "Gemini")
+        if !matches!(provider, "Claude" | "Codex" | "Gemini" | "Muse")
             || !valid(id)
             || !keys.insert((provider, id))
             || !m["name"].is_string()
@@ -69,7 +107,7 @@ fn valid(s: &str) -> bool {
         && s.bytes()
             .all(|b| b.is_ascii_alphanumeric() || b"._:/+-[]".contains(&b))
 }
-fn model(provider: &str, id: &str, name: &str, levels: Vec<&str>) -> Option<V> {
+pub(crate) fn model(provider: &str, id: &str, name: &str, levels: Vec<&str>) -> Option<V> {
     if !valid(id) {
         return None;
     }
@@ -261,7 +299,7 @@ async fn scan(a: &App) -> ResultV {
     let mut g = cmd("agy", a);
     g.arg("models");
     let wait = Duration::from_secs(30);
-    let (cr, gr, or) = tokio::join!(
+    let (cr, gr, or, mr) = tokio::join!(
         timeout(
             wait,
             run(
@@ -270,7 +308,8 @@ async fn scan(a: &App) -> ResultV {
             )
         ),
         timeout(wait, run(g, "")),
-        timeout(wait, live::codex_models(a))
+        timeout(wait, live::codex_models(a)),
+        timeout(wait, live::muse::models(a))
     );
     let mut next = a.catalog.lock().unwrap().clone();
     let list = next
@@ -289,10 +328,16 @@ async fn scan(a: &App) -> ResultV {
         ("Claude", diagnostic(&cr)),
         ("Codex", diagnostic(&or)),
         ("Gemini", diagnostic(&gr)),
+        ("Muse", diagnostic(&mr)),
     ] {
         errors[provider] = error;
     }
+    // Never enable a previous account's list after sign-out. Keep authors' slots.
+    for m in list.iter_mut().filter(|m| m["provider"] == "Muse") {
+        m["active"] = json!(false);
+    }
     for (p, items) in [
+        ("Muse", mr.ok().and_then(Result::ok).unwrap_or_default()),
         (
             "Claude",
             claude(&cr.ok().and_then(Result::ok).unwrap_or_default()),
@@ -314,7 +359,7 @@ async fn scan(a: &App) -> ResultV {
     let db = a.db.lock().unwrap();
     db.execute(
         "INSERT OR REPLACE INTO model_inventory(id,data) VALUES(1,?1)",
-        [next.to_string()],
+        [for_storage(&next)],
     )
     .map_err(|_| "تعذّر حفظ قائمة النماذج")?;
     *a.catalog.lock().unwrap() = next.clone();
@@ -373,6 +418,25 @@ mod tests {
             assert_eq!(restored[6]["active"], true);
         }
         assert_eq!(load(&db)[7]["id"], "model-z");
+    }
+    #[test]
+    fn muse_slots_survive_refresh_signout_and_legacy_readers() {
+        let db = Connection::open_in_memory().unwrap();
+        let mut current = load(&db);
+        let muse = model("Muse", "muse-spark-1.3", "Muse Spark 1.3", vec![]).unwrap();
+        merge(current.as_array_mut().unwrap(), "Muse", vec![muse.clone()]);
+        let raw = for_storage(&current);
+        let legacy: V = serde_json::from_str(&raw).unwrap();
+        assert!(valid_inventory(legacy.as_array().unwrap()));
+        assert_eq!(legacy[5]["active"], false);
+        assert_eq!(current[5]["active"], true);
+        db.execute("INSERT INTO model_inventory VALUES (1, ?1)", [raw])
+            .unwrap();
+        let mut reopened = load(&db);
+        assert_eq!(reopened[5]["provider"], "Muse");
+        assert_eq!(reopened[5]["active"], false);
+        merge(reopened.as_array_mut().unwrap(), "Muse", vec![muse]);
+        assert_eq!(reopened, current);
     }
     #[test]
     fn corrupted_inventory_cannot_reassign_old_slots() {

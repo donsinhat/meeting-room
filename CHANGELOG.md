@@ -2,6 +2,12 @@
 
 New features raise the middle number, fixes raise the last one. 1.0.0 is the first public release. [بالعربية](CHANGELOG.ar.md)
 
+## 1.1.0 — 28 December 2026
+
+- Add Meta Muse with your own Muse Code subscription. Install Muse Code, run `muse login`, then refresh models in Settings → Accounts and choose Muse Code under Add participant.
+- Meeting Room checks your subscription without sending a prompt. It ignores Meta API keys and turns Contributor mode off for these requests. Muse replies are text only, up to 1,024 output tokens, without browser access.
+- Verified with the official Windows CLI while signed out and a simulated subscription for replies. A live subscriber's conversation has not been verified.
+
 ## 1.0.0 — 26 December 2026
 
 - The first public version.

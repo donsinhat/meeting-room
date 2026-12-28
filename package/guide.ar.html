@@ -1,5 +1,5 @@
 <h1>ابدأ هنا</h1>
-<p class="lead">اجتماع واحد فيه Claude وCodex وGemini مع بعض. تسأل مرة، ويرد كل واحد برأيه، ويشوفون كلام بعض، ويصوّتون إذا احترت.</p>
+<p class="lead">اجتماع واحد فيه Claude وCodex وGemini وMuse مع بعض. تسأل مرة، ويرد كل واحد برأيه، ويشوفون كلام بعض، ويصوّتون إذا احترت.</p>
 <figure><img src="{{meeting}}" alt="اجتماع فيه سؤال واحد وثلاث ردود من ثلاثة مشاركين"><figcaption>سؤال واحد وثلاثة آراء. الاجتماع في الصورة للتجربة فقط.</figcaption></figure>
 <nav aria-label="محتويات الدليل"><ol>
 <li><a href="#need">وش تحتاج</a></li><li><a href="#agent">خلّ المساعد يجهّزه</a></li><li><a href="#manual">أو جهّزه بنفسك</a></li><li><a href="#open">أول تشغيل</a></li><li><a href="#update">التحديث والنسخ القديمة</a></li><li><a href="#meet">أول اجتماع</a></li><li><a href="#extra">إضافات اختيارية</a></li><li><a href="#privacy">بياناتك واشتراكك</a></li><li><a href="#trouble">إذا صار خلل</a></li>
@@ -9,7 +9,7 @@
 <div class="scroll"><table>
 <tr><th>الشيء</th><th>ليش</th></tr>
 <tr><td>ويندوز 10 أو 11</td><td>البرنامج لويندوز فقط حاليًا.</td></tr>
-<tr><td>أداة واحدة على الأقل: Claude Code أو Codex أو Antigravity</td><td>منها يجي المشاركون، <strong>باشتراكك أنت</strong>. الأولى تجيب Claude، والثانية GPT، والثالثة Gemini. وحدة تكفي، وتقدر تضيف منها أكثر من نموذج. أداتين أو ثلاث تخلي النقاش أحلى.</td></tr>
+<tr><td>أداة واحدة على الأقل: Claude Code أو Codex أو Antigravity أو Muse Code</td><td>منها يجي المشاركون، <strong>باشتراكك أنت</strong>. الأولى تجيب Claude، والثانية GPT، والثالثة Gemini والرابعة Muse. وحدة تكفي، وتقدر تضيف منها أكثر من نموذج.</td></tr>
 <tr><td>Node.js، ومعه Chrome أو Edge</td><td>عشان يبحثون في الويب. النقاش يشتغل بدونه.</td></tr>
 </table></div>
 <p>قبل كل شيء فك ضغط الملف، وحط المجلد كامل في مكان ثابت، مو في مجلد مؤقت ولا في التنزيلات. البرنامج يحفظ اجتماعاتك بجانبه، فلا تشغّله من داخل الملف المضغوط.</p>
@@ -37,6 +37,13 @@
 <h3>Antigravity</h3>
 <p>يشتغل بحساب Google. بعد التركيب افتح نافذة جديدة واكتب <kbd>agy</kbd> وسجّل دخولك. <a href="https://antigravity.google/docs">الصفحة الرسمية</a></p>
 <div class="cmd"><code>irm https://antigravity.google/cli/install.ps1 | iex</code><button>نسخ</button></div>
+<h3>Muse Code</h3>
+<p>تحتاج <a href="https://dev.meta.ai/docs/muse-code/subscriptions">اشتراك Muse Code</a> على حساب ميتا. ثبّت آخر إصدار من <a href="https://dev.meta.ai/docs/muse-code">الصفحة الرسمية</a> بالأمر التالي.</p>
+<div class="cmd"><code>irm https://dev.meta.ai/install.ps1 | iex</code><button>نسخ</button></div>
+<ol><li>افتح نافذة PowerShell جديدة، وشغّل <kbd dir="ltr">muse login</kbd> وسجّل دخولك بحسابك المشترك.</li>
+<li>شغّل <kbd dir="ltr">muse usage</kbd> وتأكد أن حصة الاشتراك ظاهرة. البرنامج ما يستخدم مفتاح ميتا.</li>
+<li>من الإعدادات ← الحسابات اضغط «تحديث النماذج»، ثم «إضافة مشارك» واختر <bdi>Muse Code</bdi> والنموذج.</li></ol>
+<p>يستخدم البرنامج آخر سياق للاجتماع ويعطّل مشاركة المحتوى للتدريب في طلباته. ردود Muse نصية حتى ١٠٢٤ توكن، بدون تصفّح.</p>
 <h3>Node.js</h3>
 <p>نزّل نسخة LTS (إصدار 20 أو أحدث) من <a href="https://nodejs.org/en/download">nodejs.org</a> وركّبها بالخيارات العادية.</p>
 

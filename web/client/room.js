@@ -747,8 +747,8 @@ function emptyMarkup() {
     return start(
       T("نجهّز المشاركين أول", "Set up the participants first"),
       T(
-        "ركّب أداة واحدة على الأقل، Claude Code أو Codex أو Antigravity، وسجّل الدخول فيها باشتراكك. الخطوات في ملف «ابدأ هنا» بجانب البرنامج.",
-        "Install at least one of Claude Code, Codex or Antigravity and sign in with your own plan. The steps are in the guide beside the app.",
+        "ركّب أداة واحدة على الأقل، Claude Code أو Codex أو Antigravity أو Muse Code، وسجّل الدخول فيها باشتراكك. الخطوات في ملف «ابدأ هنا» بجانب البرنامج.",
+        "Install at least one of Claude Code, Codex, Antigravity or Muse Code and sign in with your own plan. The steps are in the guide beside the app.",
       ),
       btn(ic("link") + T("وش الناقص؟", "See what is missing"), "settings(2)", "outline"),
     );
@@ -983,7 +983,7 @@ function side() {
       ? notes()
       : `<div class="stack people">${r()
           .members.map((i) => {
-            const web = !isolated;
+            const web = !isolated && info[i]?.provider !== "Muse";
             const settings = btn(
               `<span class="seat">${face(i)}<span class="state" role="img" data-state="${i}" hidden></span></span><div class="member-copy grow"><div class="member-name"><bdi>${esc(nick(i))}</bdi></div>${describe(i)}</div>${web ? "" : ic("chevron")}`,
               `member(${i})`,

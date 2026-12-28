@@ -271,6 +271,9 @@ pub fn code(s: &str) -> &'static str {
     match s {
         EMPTY => "empty",
         INSTALL => "install",
+        live::muse::SUBSCRIPTION => "auth",
+        live::muse::UPDATE => "start",
+        live::muse::NO_BROWSER => "browser",
         remote::COMPUTER_ONLY => "computer",
         _ if s.contains("مهلة تحميل") => "browser_timeout",
         _ if s.contains("مهلة") => "timeout",

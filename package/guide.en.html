@@ -1,5 +1,5 @@
 <h1>Start here</h1>
-<p class="lead">One meeting with Claude, Codex and Gemini in it. Ask once, get an answer from each, let them read each other, and put it to a vote when you are torn.</p>
+<p class="lead">One meeting with Claude, Codex, Gemini and Muse in it. Ask once, get an answer from each, let them read each other, and put it to a vote when you are torn.</p>
 <figure><img src="{{meeting}}" alt="A meeting with one question and three replies from three participants"><figcaption>One question, three opinions. The meeting in the picture is made up.</figcaption></figure>
 <nav aria-label="Contents"><ol>
 <li><a href="#need">What you need</a></li><li><a href="#agent">Let an assistant set it up</a></li><li><a href="#manual">Or do it yourself</a></li><li><a href="#open">First start</a></li><li><a href="#update">Updates and older versions</a></li><li><a href="#meet">First meeting</a></li><li><a href="#extra">Optional extras</a></li><li><a href="#privacy">Your data and your plan</a></li><li><a href="#trouble">If something goes wrong</a></li>
@@ -9,7 +9,7 @@
 <div class="scroll"><table>
 <tr><th>What</th><th>Why</th></tr>
 <tr><td>Windows 10 or 11</td><td>The app runs on Windows only for now.</td></tr>
-<tr><td>At least one of Claude Code, Codex or Antigravity</td><td>The participants come from these tools, <strong>on your own plan</strong>. The first brings Claude, the second GPT, the third Gemini. One is enough, and it can bring several models. Two or three make a better discussion.</td></tr>
+<tr><td>At least one of Claude Code, Codex, Antigravity or Muse Code</td><td>The participants come from these tools, <strong>on your own plan</strong>. The first brings Claude, the second GPT, the third Gemini, and the fourth Muse. One tool is enough and can offer several models.</td></tr>
 <tr><td>Node.js, and Chrome or Edge</td><td>So participants can search the web. Discussion works without it.</td></tr>
 </table></div>
 <p>Unzip the file first and put the whole folder somewhere it can stay, not in a temporary folder or Downloads. The app saves your meetings beside itself, so do not run it from inside the ZIP.</p>
@@ -37,6 +37,13 @@
 <h3>Antigravity</h3>
 <p>Works with a Google account. Afterwards open a new window, type <kbd>agy</kbd> and sign in. <a href="https://antigravity.google/docs">Official page</a></p>
 <div class="cmd"><code>irm https://antigravity.google/cli/install.ps1 | iex</code><button>Copy</button></div>
+<h3>Muse Code</h3>
+<p>Use a <a href="https://dev.meta.ai/docs/muse-code/subscriptions">Muse Code subscription</a> on your Meta account. Install the latest version from the <a href="https://dev.meta.ai/docs/muse-code">official page</a> with this command.</p>
+<div class="cmd"><code>irm https://dev.meta.ai/install.ps1 | iex</code><button>Copy</button></div>
+<ol><li>Open a new PowerShell window, run <kbd>muse login</kbd> and sign in with your subscribed account.</li>
+<li>Run <kbd>muse usage</kbd> to check your allowance. Meeting Room does not use Meta API keys.</li>
+<li>Choose Settings → Accounts → Refresh models, then Add participant → Muse Code and pick a model.</li></ol>
+<p>Meeting Room includes recent discussion context and turns Contributor mode off for these requests. Muse replies in text up to 1,024 tokens without browser access.</p>
 <h3>Node.js</h3>
 <p>Download the LTS version (20 or newer) from <a href="https://nodejs.org/en/download">nodejs.org</a> and keep the default options.</p>
 

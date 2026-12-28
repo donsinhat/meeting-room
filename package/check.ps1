@@ -10,7 +10,7 @@ $rows = New-Object System.Collections.ArrayList
 function Add-Row($Name, $Need, $State, $Detail) { [void]$rows.Add([pscustomobject]@{ name = $Name; need = $Need; state = $State; detail = "$Detail" }) }
 function Select-State($Found) { if ($Found) { 'ok' } else { 'missing' } }
 function Find-Tool($Name) {
-  $dirs = @($env:PATH -split ';') + @("$env:USERPROFILE\.local\bin", "$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin", "$env:LOCALAPPDATA\agy\bin", "$env:LOCALAPPDATA\Microsoft\WinGet\Links", "$env:ProgramFiles\nodejs", "$env:APPDATA\npm")
+  $dirs = @($env:PATH -split ';') + @("$env:USERPROFILE\.local\bin", "$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin", "$env:LOCALAPPDATA\agy\bin", "$env:LOCALAPPDATA\Programs\muse", "$env:LOCALAPPDATA\Microsoft\WinGet\Links", "$env:ProgramFiles\nodejs", "$env:APPDATA\npm")
   foreach ($kind in 'exe', 'cmd') { foreach ($d in $dirs) { if ($d -and [IO.Path]::IsPathRooted($d)) { $p = Join-Path $d "$Name.$kind"; if (Test-Path -LiteralPath $p -PathType Leaf) { return $p } } } }
 }
 function Get-Version($Path) { if ($Path) { "$((& $Path --version 2>$null) | Select-Object -First 1)" -replace '[^\x20-\x7e]', '' } }
@@ -26,11 +26,11 @@ if ($sac -eq 'On') { Add-Row 'Smart App Control' 'should not block' 'partly' 'on
 elseif ($sac -ne 'Off') { Add-Row 'Smart App Control' 'should not block' 'partly' "$(if ($sac) { $sac } else { 'state unknown' }). It may block this unsigned app later" }
 else { Add-Row 'Smart App Control' 'should not block' 'ok' 'off' }
 
-foreach ($t in @(@('Claude Code', 'claude'), @('Codex', 'codex'), @('Antigravity', 'agy'))) {
+foreach ($t in @(@('Claude Code', 'claude'), @('Codex', 'codex'), @('Antigravity', 'agy'), @('Muse Code', 'muse'))) {
   $p = Find-Tool $t[1]; $v = Get-Version $p
-  if (-not $p) { Add-Row $t[0] 'one of three' 'missing' '' }
-  elseif (-not $v) { Add-Row $t[0] 'one of three' 'partly' "found but does not answer: $p" }
-  else { Add-Row $t[0] 'one of three' 'ok' "$v, sign-in not checked, $p" }
+  if (-not $p) { Add-Row $t[0] 'one of four' 'missing' '' }
+  elseif (-not $v) { Add-Row $t[0] 'one of four' 'partly' "found but does not answer: $p" }
+  else { Add-Row $t[0] 'one of four' 'ok' "$v, sign-in not checked, $p" }
 }
 $node = Find-Tool 'node'; $v = Get-Version $node
 if (-not $node) { Add-Row 'Node.js' 'web search' 'missing' '' }
@@ -67,12 +67,12 @@ elseif ($passing) { Add-Row 'This folder' 'required' 'partly' 'temporary. Window
 else { Add-Row 'This folder' 'required' 'ok' '' }
 
 $missing = @($rows | Where-Object { $_.need -eq 'required' -and $_.state -eq 'missing' } | ForEach-Object { $_.name })
-if (-not ($rows | Where-Object { $_.need -eq 'one of three' -and $_.state -eq 'ok' })) { $missing += 'one of Claude Code, Codex or Antigravity' }
+if (-not ($rows | Where-Object { $_.need -eq 'one of four' -and $_.state -eq 'ok' })) { $missing += 'one of Claude Code, Codex, Antigravity or Muse Code' }
 $ready = $missing.Count + $stop.Count -eq 0
 if ($Json) { [pscustomobject]@{ ready = $ready; stopFirst = @($stop); missing = @($missing); items = $rows } | ConvertTo-Json -Depth 4; exit [int](-not $ready) }
 $optional = 'web search', 'phone', 'dictation'
 foreach ($r in $rows) {
-  $mark = switch ($r.state) { 'ok' { 'OK' } 'partly' { 'PARTLY' } default { if ($r.need -in $optional -or $r.need -eq 'one of three') { '-' } else { 'MISSING' } } }
+  $mark = switch ($r.state) { 'ok' { 'OK' } 'partly' { 'PARTLY' } default { if ($r.need -in $optional -or $r.need -eq 'one of four') { '-' } else { 'MISSING' } } }
   $need = if ($r.need -in $optional) { "optional, $($r.need)" } else { $r.need }
   '{0,-8} {1,-18} {2,-22} {3}' -f $mark, $r.name, $need, $r.detail
 }

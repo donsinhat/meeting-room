@@ -68,6 +68,7 @@ fn cmd(name: &str, a: &App) -> Command {
         "ANTHROPIC_AUTH_TOKEN",
         "GEMINI_API_KEY",
         "GOOGLE_API_KEY",
+        "META_API_KEY",
         "CLAUDECODE",
     ] {
         c.env_remove(k);

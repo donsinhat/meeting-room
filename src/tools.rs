@@ -6,10 +6,11 @@ use std::{
 };
 
 // Where the official Windows installers put them.
-const PLACES: [(&str, &str); 6] = [
+const PLACES: [(&str, &str); 7] = [
     ("USERPROFILE", ".local/bin"),
     ("LOCALAPPDATA", "Programs/OpenAI/Codex/bin"),
     ("LOCALAPPDATA", "agy/bin"),
+    ("LOCALAPPDATA", "Programs/muse"),
     ("LOCALAPPDATA", "Microsoft/WinGet/Links"),
     ("ProgramFiles", "nodejs"),
     ("APPDATA", "npm"),

@@ -144,6 +144,7 @@ function member(i) {
         ? `<small class="err">${T("غير متاح في آخر قائمة. افتح الحسابات للتحديث.", "Unavailable in the last catalog. Refresh Accounts.")}</small>`
         : "") +
       `<label>${T("الدور في الاجتماع", "Meeting role")}${input("role", T("مثلًا، مراجع تقني", "e.g. technical reviewer"), role(i))}</label>` +
+      (model.provider === "Muse" ? `<small>${museHint()}</small>` : "") +
       (levels.length
         ? `<label>${T("مستوى التفكير", "Reasoning effort")}${select(levels.map(levelName), levels.indexOf(level(i)), "", "level")}</label>`
         : `<small>${T("المزوّد يحدد مستوى التفكير.", "Effort is managed by the provider.")}</small>`) +
@@ -185,15 +186,19 @@ function removeMember(i) {
 function availableModel(m) {
   return m.active && m.id !== "default";
 }
+const museHint = () =>
+  T("ردود نصية حتى ١٠٢٤ توكن، بدون تصفّح.", "Text replies up to 1,024 tokens, without browser access.");
 function add() {
   if (hold()) return;
   // Nothing to choose from. The accounts say which tool is missing and why.
-  if (!scanning && !info.some(availableModel)) return settings(2);
-  const last = $("#modelProvider")?.value,
-    old = $("#modelChoice")?.value;
+  const last = $("#modelProvider")?.value;
+  if (!scanning && !info.some(availableModel) && last !== "Muse") return settings(2);
+  const choice = $("#modelChoice");
+  const old = choice?.value || choice?.dataset.pending;
   const keys = Object.keys(providerNames).filter((k) =>
     info.some((m) => availableModel(m) && m.provider === k),
   );
+  if (!isolated && catalogErrors.Muse && !keys.includes("Muse")) keys.push("Muse");
   const start = keys.includes(last)
     ? last
     : keys.find((k) =>
@@ -213,6 +218,7 @@ function add() {
  <small id="pickStatus" role="status"></small>
  <div class="between">
  ${isolated ? "<span></span>" : `<button type="button" class="dim" onclick="refresh();add()" ${scanning ? "disabled" : ""}>${ic("refresh")}${T("تحديث القائمة", "Refresh models")}</button>`}
+ <button id="setupMuse" class="primary" onclick="settings(2)" hidden>${ic("link")}${T("إعداد الحساب", "Set up account")}</button>
  <button id="include" class="primary" onclick="include()">${ic("plus")}${T("إضافة", "Add")}</button>
  </div>`,
   );
@@ -230,17 +236,33 @@ function loadChoices(prev) {
     picks.map((i) => `<option value="${i}">\u2066${esc(info[i].name)}\u2069</option>`).join("") ||
     '<option value="">—</option>';
   if (prev && picks.includes(+prev)) box.value = prev;
+  const needsSetup = provider === "Muse" && !picks.length && !!catalogErrors.Muse && !isolated;
+  // Keep the previous stable slot only in this dialog while sign-in is unavailable.
+  // A provider change or dismissal must discard it.
+  if (needsSetup && prev) box.dataset.pending = prev;
+  else delete box.dataset.pending;
   $("#include").disabled = !picks.length;
+  $("#include").hidden = needsSetup;
+  $("#setupMuse").hidden = !needsSetup;
   const status = $("#pickStatus");
   status.textContent = !provider
     ? modelStatus()
-    : !picks.length
-      ? T("كل نماذج هذا المزوّد مشاركة بالفعل.", "All models from this provider are already here.")
-      : scanning
-        ? modelStatus()
-        : catalogErrors[provider]
-          ? message(catalogErrors[provider])
-          : "";
+    : needsSetup
+      ? catalogErrors.Muse.code === "install"
+        ? T(
+            "ثبّت Muse Code على الكمبيوتر وسجّل الدخول باشتراكك.",
+            "Install Muse Code on the computer and sign in with your subscription.",
+          )
+        : message(catalogErrors.Muse)
+      : !picks.length
+        ? T("كل نماذج هذا المزوّد مشاركة بالفعل.", "All models from this provider are already here.")
+        : scanning
+          ? modelStatus()
+          : catalogErrors[provider]
+            ? message(catalogErrors[provider])
+            : provider === "Muse"
+              ? museHint()
+              : "";
   status.hidden = !status.textContent;
 }
 function include() {
@@ -486,13 +508,27 @@ function accounts() {
           : T("آخر قائمة محلية.", "Last local catalog.");
       return field(
         `<bdi>${esc(name)}</bdi>`,
-        `<span class="${error ? "err" : ok ? "green" : "dim"}">${error?.code === "install" ? T("ناقصة", "Missing") : total}</span>`,
-        esc(help),
+        `<span class="${error ? "err" : ok ? "green" : "dim"}">${error?.code === "install" ? T("ناقصة", "Missing") : error?.code === "auth" && k === "Muse" ? T("غير متصل", "Not connected") : total}</span>`,
+        k !== "Muse"
+          ? esc(help)
+          : error?.code === "install"
+            ? T(
+                "ثبّت <bdi>Muse Code</bdi> حسب دليل «ابدأ هنا»، ثم شغّل <bdi>muse login</bdi> بحساب اشتراكك.",
+                "Install Muse Code using Start here, then run <bdi>muse login</bdi> with your subscription account.",
+              )
+            : ok
+              ? T(
+                  "تم التحقق من الاشتراك. مشاركة المحتوى للتدريب معطّلة.",
+                  "Subscription connected. Contributor mode is off.",
+                ) +
+                " " +
+                museHint()
+              : esc(help),
       );
     })
     .join("");
   return (
-    `<p class="dim">${T("يستخدم التطبيق جلسات تسجيل الدخول في <bdi>Claude Code</bdi> و<bdi>Codex</bdi> و<bdi>Antigravity</bdi> على جهازك. افتح أداة المزوّد وسجّل دخولك هناك، ثم حدّث القائمة. ظهور النموذج لا يضمن توفر الحصة.", "Uses your existing Claude Code, Codex and Antigravity CLI sessions. Sign in using the provider’s CLI, then refresh. A listed model may still hit an account limit.")}</p>` +
+    `<p class="dim">${T("سجّل الدخول باشتراكك في أداة المزوّد على الكمبيوتر، ثم حدّث النماذج. ظهور النموذج لا يضمن توفر الحصة.", "Sign in with your plan in the provider’s tool on this computer, then refresh models. A listed model may still hit an account limit.")}</p>` +
     rows +
     (!isolated && !host.node
       ? field(

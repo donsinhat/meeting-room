@@ -378,7 +378,12 @@ function savePrefs() {
   }
 }
 
-const providerNames = { Claude: "Claude Code", Codex: "OpenAI Codex", Gemini: "Antigravity" };
+const providerNames = {
+  Claude: "Claude Code",
+  Codex: "OpenAI Codex",
+  Gemini: "Antigravity",
+  Muse: "Muse Code",
+};
 let rooms = [],
   info = [],
   confirmed = {},
@@ -898,7 +903,11 @@ function modelStatus() {
   if (scanning) return T("جارٍ تحديث النماذج…", "Refreshing models…");
   if (!info.some(availableModel))
     return T("لا توجد نماذج متاحة. افتح الحسابات.", "No models found. Check Accounts.");
-  const missing = Object.keys(catalogErrors);
+  const missing = Object.keys(catalogErrors).filter(
+    (k) =>
+      (k !== "Muse" && catalogErrors[k]?.code !== "install") ||
+      r().members.some((i) => info[i]?.provider === k),
+  );
   return missing.length
     ? T("تعذّر تحديث ", "Could not refresh ") + missing.map((k) => providerNames[k]).join(", ")
     : "";

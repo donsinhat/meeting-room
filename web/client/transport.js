@@ -169,7 +169,10 @@ function turn(job, i, body, mode, entry, options = {}) {
   const effort = level(i),
     project = options.project,
     visit = options.visit;
-  const reuse = ["direct", "initial", "review", "talk", "outcome"].includes(mode);
+  // Muse Code's standalone completions have no conversation state. Rebuild the
+  // prompt from the room, including the participant’s own replies and references.
+  const reuse =
+    m.provider !== "Muse" && ["direct", "initial", "review", "talk", "outcome"].includes(mode);
   // For the program a discussion is a review: it can read and search, but not edit.
   const kind = mode === "talk" || mode === "outcome" ? "review" : mode;
   const identity = JSON.stringify([

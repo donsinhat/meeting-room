@@ -158,7 +158,7 @@ pub fn route(a: &mut App, v: &V) -> Option<ResultV> {
         Some("refresh") => {
             let models = a.catalog.lock().unwrap();
             let mut available = json!({});
-            for p in ["Claude", "Codex", "Gemini"] {
+            for p in ["Claude", "Codex", "Gemini", "Muse"] {
                 available[p] = json!(models.as_array().is_some_and(|l| {
                     l.iter().any(|m| m["provider"] == p && m["active"] == true)
                 }));

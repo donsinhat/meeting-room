@@ -1,6 +1,11 @@
 // English for every message the program can send. The program answers in Arabic, so meetings saved
 // earlier can be read in either language too. A test fails when a message is missing here.
 const programEnglish = {
+  "تعذّر تأكيد اشتراك Muse Code. سجّل الدخول بأمر muse login وتحقق من الاشتراك بأمر muse usage ثم حدّث النماذج.":
+    "Could not confirm a Muse Code subscription. Run muse login, check your plan with muse usage, then refresh models.",
+  "حدّث أداة Muse Code ثم أعد تحديث قائمة النماذج.": "Update Muse Code, then refresh models.",
+  "مشاركة Muse نصية. اختر مشاركًا آخر لفتح الرابط في المتصفح.":
+    "Muse replies in text. Choose another participant to open this link in a browser.",
   "الرابط خارج التطبيق المحلي": "This link is outside the local app.",
   "تعذّر تحديد مجلد البرنامج": "Could not find the app folder.",
   "أداة المتصفح غير مثبتة بجوار ملف التشغيل.": "The browser folder is missing beside the app.",

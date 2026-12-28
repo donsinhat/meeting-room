@@ -60,7 +60,7 @@ winget install --id Microsoft.Edge -e --source winget
 
 ## 3. Provider tools
 
-Ask which subscription they have and install only that. Claude Code brings Claude, Codex brings GPT and Antigravity brings Gemini. One is enough and can bring several models, two or three make a real meeting. If you are one of these tools yourself and the check does not list you, you are running inside another app. Meeting Room still needs the command line version.
+Ask which subscription they have and install only that. Claude Code brings Claude, Codex brings GPT, Antigravity brings Gemini and Muse Code brings Muse. One is enough and can bring several models. If you are one of these tools yourself and the check does not list you, you are running inside another app. Meeting Room still needs the command line version.
 
 **Claude Code**, for a paid Claude plan. The free plan does not include it. [Official page](https://code.claude.com/docs/en/setup)
 
@@ -80,7 +80,15 @@ irm https://chatgpt.com/codex/install.ps1 | iex
 irm https://antigravity.google/cli/install.ps1 | iex
 ```
 
-Then open the tool in its own window so the person can sign in. A window that you start does not know new tools by name yet, so use the full path and their home folder. For Codex:
+**Muse Code**, for a [Muse Code subscription](https://dev.meta.ai/docs/muse-code/subscriptions). [Official page](https://dev.meta.ai/docs/muse-code)
+
+```powershell
+irm https://dev.meta.ai/install.ps1 | iex
+```
+
+For Muse, have the person run `muse login` privately in a fresh terminal and check that `muse usage` shows a subscription allowance. No API key. After sign-in, use Settings → Accounts → Refresh models, then Add participant → Muse Code. Its replies are text only, up to 1,024 output tokens, without browser access. Meeting Room sets Contributor mode off for its requests.
+
+For the other providers, open the tool in its own window so the person can sign in. A window that you start does not know new tools by name yet, so use the full path and their home folder. For Codex:
 
 ```powershell
 Start-Process powershell -WorkingDirectory $env:USERPROFILE -ArgumentList '-NoExit','-Command',"& '$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin\codex.exe'"
