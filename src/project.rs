@@ -211,7 +211,7 @@ impl Project {
         let op = req["mr"].as_str().unwrap_or("");
         let rel = req["path"].as_str().unwrap_or(".");
         let (path, _locks) = self.resolve(rel, op == "create")?;
-        let offset = req["offset"].as_u64().unwrap_or(0).min(LIMIT) as usize;
+        let offset = req["offset"].as_u64().unwrap_or(0) as usize;
         match op {
             "list" => {
                 let mut items = vec![];
@@ -231,11 +231,21 @@ impl Project {
                 ))
             }
             "read" => {
-                let content = text(&path)?;
-                let size = content.chars().count();
-                Ok(Action::Data(
-                    json!({"text":content.chars().skip(offset).take(12000).collect::<String>(),"characters":size,"offset":offset}),
-                ))
+                let mut open = OpenOptions::new();
+                open.read(true);
+                #[cfg(windows)]
+                {
+                    use std::os::windows::fs::OpenOptionsExt;
+                    open.custom_flags(0x00200000);
+                }
+                let file = open.open(&path).map_err(|_| MISSING)?;
+                Ok(Action::Data(documents::read(
+                    file,
+                    rel,
+                    offset as u64,
+                    12000,
+                    req["raw"] == true,
+                )?))
             }
             "search" => {
                 let q = req["query"]

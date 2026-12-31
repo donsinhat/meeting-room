@@ -215,26 +215,44 @@ test("Pending messages and polls from interrupted sessions are surfaced instead 
   assert.doesNotMatch(h.q("#thread").textContent, /partial/);
   assert.ok(h.q("#busy").hidden);
 });
-test("Attachments support UTF-8, reject secret, binary and oversized files as one batch", async (t) => {
+test("Arbitrary attachments, even empty and large files, use separate storage and survive reload", async (t) => {
   const h = await fixture(t);
-  function f(name, text) {
-    const bytes = Buffer.from(text, "utf8");
-    return { name, size: bytes.length, arrayBuffer: () => bytes };
-  }
-  const attach = (...files) => h.w.attach({ value: "", files });
-  await attach(f("test.txt", "ok"), f(".env.txt", "secret"));
-  assert.equal(h.all("#attached button").length, 0);
-  await attach(f("raw.txt", "A\0B"));
-  assert.equal(h.all("#attached button").length, 0);
-  await attach(f("too.md", "x".repeat(30001)));
-  assert.equal(h.all("#attached button").length, 0);
-  await attach(f("memo.md", "معلومة خاصة بالمثال"));
-  assert.equal(h.all("#attached button").length, 1);
+  let sent = 0;
+  h.w.sendFile = async (job, file) => {
+    sent++;
+    return { id: String(sent).padStart(48, "0"), name: file.name, size: file.size };
+  };
+  const files = Array.from({ length: 11 }, (_, i) => ({
+    name: ["demo.pdf", "clip.mp4", "空", "A <B>.docx", ".env.txt"][i] || i + ".other",
+    size: i * 1500000,
+  }));
+  h.w.attach({ value: "", files });
+  assert.equal(h.all("#attached button").length, 11);
+  assert.match(h.q("#attached small").textContent, /11/);
+  h.click("#attached button");
+  assert.equal(h.all("#attached button").length, 10);
   await h.send("@Astra اقرأ");
-  assert.match(h.live[0].body, /معلومة خاصة بالمثال/);
+  assert.equal(sent, 10);
+  assert.ok(h.live[0].attachmentRoom);
+  assert.equal(h.live[0].attachmentFrom, 0);
+  assert.match(h.live[0].body, /clip.mp4/);
+  assert.equal(h.all(".savedFiles button").length, 10);
   assert.equal(h.all("#attached button").length, 0);
   await h.send("@Astra تابع");
-  assert.doesNotMatch(h.live[1].body, /معلومة خاصة بالمثال/);
+  assert.ok(h.live[1].attachmentFrom > 0);
+  const restart = await fixture(t, { rooms: JSON.parse(JSON.stringify(h.data.rooms)) });
+  assert.equal(restart.all(".savedFiles button").length, 10);
+});
+test("Failed file transfer restores draft and never starts a provider", async (t) => {
+  const h = await fixture(t);
+  h.w.sendFile = async () => {
+    throw Error("transfer failed");
+  };
+  h.w.attach({ value: "", files: [{ name: "data.xyz", size: 333333 }] });
+  await h.send("@Astra test");
+  assert.equal(h.live.length, 0);
+  assert.equal(h.all("#attached button").length, 1);
+  assert.match(h.q("#message").value, /test/);
 });
 
 test("A failed pre-vote save never charges calls and restores the question and choices after reconnect", async (t) => {

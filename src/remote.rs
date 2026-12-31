@@ -403,7 +403,7 @@ pub fn allow(a: &App, v: &V) -> Result<(), String> {
     }
     let fine = v.get("visit").is_none()
         && match v["op"].as_str() {
-            Some("load" | "save" | "round" | "watch" | "refresh" | "dictate") => true,
+            Some("load" | "save" | "round" | "watch" | "refresh" | "dictate" | "upload") => true,
             Some("voiceKey") => v["action"] == "status",
             Some("remote") => v["action"] == "leave",
             Some("live") if v["project"].is_null() => true,
@@ -600,6 +600,7 @@ fn routes_for_phones(a: App) -> Router {
         .route("/", get(page))
         .route("/pair", post(pair))
         .route("/ws", get(upgrade))
+        .route("/attachments/{id}", get(download))
         .route("/capture.js", get(capture))
         .route(
             "/icon.svg",
@@ -625,6 +626,12 @@ fn routes_for_phones(a: App) -> Router {
 fn cookie(token: &str) -> String {
     // 400 days is the longest a browser accepts. Every visit renews it.
     format!("{COOKIE}={token}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=34560000")
+}
+async fn download(State(a): State<App>, id: axum::extract::Path<String>, h: HeaderMap) -> Response {
+    if a.gate.device(&h).is_none() {
+        return StatusCode::UNAUTHORIZED.into_response();
+    }
+    attachments::download(State(a), id, h).await
 }
 async fn page(State(a): State<App>, h: HeaderMap) -> Response {
     if a.gate.device(&h).is_none() {

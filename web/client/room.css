@@ -1186,6 +1186,44 @@ pre .copy {
   flex-wrap: wrap;
   margin-top: 5px;
 }
+.fileDropHint {
+  position: fixed;
+  inset: 12px;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  pointer-events: none;
+  border: 2px dashed var(--ac);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  color: var(--ac);
+  font-size: 1.15rem;
+  text-align: center;
+  padding: 20px;
+}
+.fileDropHint svg {
+  width: 42px;
+  height: 42px;
+}
+.savedFiles {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.savedFiles button {
+  max-width: 100%;
+  padding: 5px 9px;
+  color: var(--ac);
+}
+.savedFiles .cut {
+  display: block;
+  min-width: 0;
+}
 #busy,
 #dictation,
 #attached {
@@ -2341,7 +2379,7 @@ a.textLink {
   border: 1px solid currentColor;
 }
 
-/* What a participant is doing: a thought cloud, a check, or an exclamation mark. */
+/* What a participant is doing: a thought cloud, a check, a stop square, or an exclamation mark. */
 .seat {
   position: relative;
   flex: none;
@@ -2370,6 +2408,9 @@ a.textLink {
 /* The list is locked during a round, but it is also where the round is followed. */
 .member:disabled:not(.offline) {
   opacity: 1;
+}
+.state[data-is="stopped"] {
+  background: var(--dim);
 }
 .state[data-is="failed"] {
   background: var(--danger);

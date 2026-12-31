@@ -369,7 +369,7 @@ function projectDialog() {
         "permission",
       ) +
       "</label>" +
-      `<small>${T("يمكن للنماذج قراءة ملفات نصية من هذا المجلد وإرسال محتواها إلى مزوّديها. التصفّح متاح أيضًا، وتصل عبارات البحث للمواقع. اختر مجلدًا مخصصًا دون أسرار. يتطلب كل تعديل موافقتك في معاينة منفصلة.", "Models may send text from this folder to their providers. Browsing is also enabled. Sites receive search terms. Use a dedicated folder without secrets. Each edit requires a separate approval.")}</small>
+      `<small>${T("يمكن للنماذج قراءة الملفات من هذا المجلد وإرسال محتواها إلى مزوّديها. التصفّح متاح أيضًا، وتصل عبارات البحث للمواقع. اختر مجلدًا مخصصًا دون أسرار. يتطلب كل تعديل موافقتك في معاينة منفصلة.", "Models may send file contents from this folder to their providers. Browsing is also enabled. Sites receive search terms. Use a dedicated folder without secrets. Each edit requires a separate approval.")}</small>
  <div id="projectError" class="err" role="alert"></div>
  <div class="between">${pr ? btn(T("فصل المشروع", "Unlink project"), "assignProject(null)", "danger") : ""}
  <button class="primary" id="linkProject">${pr ? T("حفظ", "Save") : T("ربط المشروع", "Link project")}</button></div>` +
@@ -656,8 +656,8 @@ function settings(n) {
             btn(ic("download") + T("تصدير الكل", "Export all"), "exportState()", "outline") +
               `<small id="exportWait" role="status" hidden>${T("يتاح التصدير بعد اكتمال التصويت المستقل.", "Export is available when the blind vote ends.")}</small>`,
             T(
-              "يشمل السجل والمراجع والمسودات. يحفظ أسماء المرفقات غير المرسلة فقط، ويستبعد مفاتيح الصوت.",
-              "Includes history, references and drafts. Only names of unsent files are included. Voice keys are excluded.",
+              "يشمل السجل والمراجع والمسودات. يحفظ أسماء المرفقات دون الملفات نفسها، ويستبعد مفاتيح الصوت.",
+              "Includes history, references and drafts. Attachment names are included without the original files. Voice keys are excluded.",
             ),
           )) +
       field(

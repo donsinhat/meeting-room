@@ -86,7 +86,9 @@ function bareRecipient(text, participant = resolveMention(text)) {
     )
   );
 }
+let verifyingRecipient = false;
 async function send() {
+  if (verifyingRecipient) return;
   if (rec) {
     rec.stop(true);
     return;
@@ -125,6 +127,27 @@ async function send() {
   if (direct === null && room.mode === 2) return mention();
   const members = direct === null ? room.members.slice() : [direct];
   if (!members.length) return add();
+  if (needsCodexCheck(members)) {
+    const draft = room.draft,
+      files = room.files.slice(),
+      settings = JSON.stringify([room.members, room.mode, room.project]);
+    verifyingRecipient = true;
+    try {
+      await refresh();
+    } finally {
+      verifyingRecipient = false;
+    }
+    if (
+      hold() ||
+      r() !== room ||
+      room.draft !== draft ||
+      files.length !== room.files.length ||
+      files.some((file, i) => room.files[i] !== file) ||
+      direct !== resolveMention(text) ||
+      settings !== JSON.stringify([room.members, room.mode, room.project])
+    )
+      return;
+  }
   if (!members.some((i) => info[i]?.active)) {
     if (direct !== null && room.members.some((i) => info[i]?.active))
       return noteError(T("اختر مشاركًا آخر من قائمة @.", "Choose another participant from the @ list."));
@@ -149,14 +172,6 @@ async function send() {
       T(
         "الصق رابط الغرفة الحالي كاملًا من الإعدادات ← البيانات.",
         "Paste the current room URL from Settings → Data.",
-      ),
-    );
-  const refs = room.files.map((f) => `\n--- ${f.name}\n${f.text}`).join("");
-  if (room.context.length + refs.length > 30000)
-    return noteError(
-      T(
-        "المراجع تتجاوز 30 ألف حرف في هذه الغرفة.",
-        "References exceed 30,000 characters for this room.",
       ),
     );
   noteError("");
@@ -184,8 +199,22 @@ async function send() {
   await runJob(
     T("إرسال", "Sending"),
     async (job) => {
+      if (before.files.length) {
+        item.uploads = [];
+        job.startedWork = false;
+        try {
+          for (const [index, file] of before.files.entries()) {
+            item.uploads.push(await sendFile(job, file, index, before.files.length));
+            if (!job.alive()) return;
+          }
+        } catch (e) {
+          if (job.alive()) noteError(e.message);
+          return;
+        }
+        job.startedWork = true;
+        job.label = T("إرسال", "Sending");
+      }
       room.log.push(item, ...jobs);
-      room.context += refs;
       render(false, true);
       let saved;
       committing = true;
@@ -197,7 +226,6 @@ async function send() {
       }
       if (!saved) {
         room.log.splice(j, 1 + jobs.length);
-        room.context = room.context.slice(0, room.context.length - refs.length);
         keepFailedDraft(room, before);
         render(true);
         return;
@@ -329,6 +357,10 @@ async function retry(j) {
   const end = Number.isInteger(a.contextEnd) ? a.contextEnd : legacyEnd;
   replacement.contextEnd = Math.max(a.source + 1, Math.min(j, end));
   return runJob(T("إعادة المحاولة", "Retrying"), async (job) => {
+    if (needsCodexCheck([a.agent])) {
+      await refresh();
+      if (!job.alive()) return;
+    }
     room.log[j] = replacement;
     render(true);
     await reply(job, replacement, replacement.contextEnd);

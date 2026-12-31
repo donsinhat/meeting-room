@@ -42,8 +42,10 @@ struct App {
 type ResultV = Result<V, String>;
 #[cfg(test)]
 mod app_tests;
+mod attachments;
 mod browser;
 mod catalog;
+mod documents;
 mod failure;
 mod feed;
 #[cfg(windows)]
@@ -139,6 +141,7 @@ fn stored(a: &App, v: &V) -> ResultV {
         if a.phone.is_some() && !remote::keeps_projects(&data, &v["rooms"]) {
             return Err(remote::COMPUTER_ONLY.into());
         }
+        let before = data;
         data = v["rooms"].to_string();
         if data.len() > 7_000_000 {
             return Err("تجاوز سجل الغرف حد النسخة المحلية".into());
@@ -151,6 +154,9 @@ fn stored(a: &App, v: &V) -> ResultV {
             .map_err(|_| "تعذّر حفظ الاجتماع")?;
         if changed != 1 {
             return Err("السجل تغيّر في نافذة ثانية. انسخ مسودتك وأعد تحميل الصفحة.".into());
+        }
+        if v.get("visit").is_none() {
+            attachments::prune(a, &before, &v["rooms"]);
         }
         feed::changed(&a.feed);
         return Ok(json!({"rev":rev+1}));
@@ -220,6 +226,9 @@ async fn socket(mut ws: WebSocket, mut a: App) {
         let value = response.unwrap_or_else(failure::report);
         let _ = ws.send(Message::Text(value.to_string().into())).await;
         return;
+    }
+    if v["op"] == "upload" {
+        return attachments::upload(ws, &a, &v).await;
     }
     if v["op"] == "watch" {
         return feed::serve(ws, &a, &v).await;
@@ -329,6 +338,7 @@ async fn run_app() -> Result<Option<desktop::Instance>, Box<dyn std::error::Erro
         gate: remote::Gate::open(&root),
         phone: None,
     };
+    attachments::sweep(&a);
     remote::resume(&a);
     let app = routes(a);
     if let Some(instance) = instance {
@@ -368,6 +378,7 @@ async fn capture() -> impl IntoResponse {
 }
 fn routes(a: App) -> Router {
     Router::new()
+        .route("/attachments/{id}", get(attachments::download))
         .route("/capture.js", get(capture))
         .route("/favicon.ico", get(|| async { StatusCode::NO_CONTENT }))
         .route("/", get(|| async { (PAGE_HEADERS, Html(PAGE)) }))

@@ -107,6 +107,7 @@ fn ask_where(name: &str, kind: &str, lang: &str, owner: isize) -> Result<Option<
     };
     let (label, pattern) = match kind {
         "json" => (w!("JSON"), w!("*.json")),
+        "" => (w!("All files"), w!("*.*")),
         _ => (w!("Markdown"), w!("*.md")),
     };
     // All COM interfaces are released before the STA guard, on the creating thread.
@@ -133,7 +134,9 @@ fn ask_where(name: &str, kind: &str, lang: &str, owner: isize) -> Result<Option<
             pszSpec: pattern,
         }])?;
         let extension = HSTRING::from(kind);
-        dialog.SetDefaultExtension(PCWSTR(extension.as_ptr()))?;
+        if !kind.is_empty() {
+            dialog.SetDefaultExtension(PCWSTR(extension.as_ptr()))?;
+        }
         dialog.SetFileName(&HSTRING::from(name))?;
         if let Ok(folder) =
             SHGetKnownFolderItem::<IShellItem>(&FOLDERID_Downloads, KF_FLAG_DEFAULT, None)
@@ -169,14 +172,51 @@ static SAVING: std::sync::Mutex<()> = std::sync::Mutex::new(());
 pub fn saving() -> bool {
     SAVING.try_lock().is_err()
 }
-pub fn export(request: &str, owner: isize, done: impl FnOnce(Option<PathBuf>) + Send + 'static) {
+pub fn export(
+    request: &str,
+    root: &Path,
+    owner: isize,
+    done: impl FnOnce(Option<PathBuf>) + Send + 'static,
+) {
     let Ok(v) = serde_json::from_str::<serde_json::Value>(request) else {
         return done(None);
     };
+    let source = v["attachment"]
+        .as_str()
+        .and_then(|id| crate::attachments::export_path(root, id));
     std::thread::spawn(move || {
         let Ok(_guard) = SAVING.try_lock() else {
             return;
         };
+        if let Some(file) = source {
+            let Some(name) = v["name"].as_str().filter(|n| {
+                !n.contains(['/', '\\', ':', '"', '<', '>', '|', '?', '*'])
+                    && !n.chars().any(char::is_control)
+            }) else {
+                return done(None);
+            };
+            match ask_where(name, "", v["lang"].as_str().unwrap_or("ar"), owner) {
+                Ok(None) => {}
+                Ok(Some(path)) => {
+                    let tmp =
+                        path.with_file_name(format!(".meeting-room-{}.part", std::process::id()));
+                    let saved = std::fs::File::open(file).and_then(|mut reader| {
+                        let mut writer = std::fs::File::create_new(&tmp)?;
+                        let result =
+                            std::io::copy(&mut reader, &mut writer).and_then(|_| writer.sync_all());
+                        drop(writer);
+                        result
+                            .and_then(|_| std::fs::rename(&tmp, &path))
+                            .inspect_err(|_| {
+                                let _ = std::fs::remove_file(&tmp);
+                            })
+                    });
+                    done(saved.is_ok().then_some(path))
+                }
+                Err(_) => done(None),
+            }
+            return;
+        }
         let (Some((name, kind)), Some(text)) =
             (v["name"].as_str().and_then(export_name), v["text"].as_str())
         else {

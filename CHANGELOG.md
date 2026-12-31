@@ -2,6 +2,24 @@
 
 New features raise the middle number, fixes raise the last one. 1.0.0 is the first public release. [بالعربية](CHANGELOG.ar.md)
 
+## 1.2.3 — 31 December 2026
+
+- Distinguish stopped replies from failed replies in the participant list.
+
+## 1.2.2 — 31 December 2026
+
+- Keep the progress bar compact and Stop clickable while waiting for a reply or retrying one.
+
+## 1.2.1 — 31 December 2026
+
+- Drop files anywhere in the meeting to attach them to the draft, including while waiting for replies.
+- Recheck unavailable Codex participants before sending or retrying. Keep the selected model and never resubmit a previous message automatically.
+
+## 1.2.0 — 31 December 2026
+
+- Attach any file without a fixed file size, extension or count limit. The originals live in data/attachments, separately from history.
+- Read PDF text, Office documents and large text files from attachments and linked projects. Other formats offer byte ranges or visual previews when available. The model's context and the available disk space still apply.
+
 ## 1.1.0 — 28 December 2026
 
 - Add Meta Muse with your own Muse Code subscription. Install Muse Code, run `muse login`, then refresh models in Settings → Accounts and choose Muse Code under Add participant.

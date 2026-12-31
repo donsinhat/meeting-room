@@ -22,6 +22,7 @@ Meeting Room is a free Windows app that starts the official command line tools y
 - **Ask one of them** with `@`.
 - **Put it to a vote,** blind if you like, with a reason from each.
 - **Let them search the web,** each in a separate browser that you can watch.
+- **Attach files.** Drop files into the meeting or use the paperclip. Participants can read text from PDFs and Office documents in attachments and linked projects. Scanned pages may have no extractable text.
 - **Link a project folder.** They can read it. You see and approve each edit before it is saved.
 - **Keep the result.** Minutes and proposals export to Markdown or PDF.
 - **Carry on from your phone** over your own [Tailscale](https://tailscale.com) network.
@@ -35,6 +36,7 @@ Meeting Room is a free Windows app that starts the official command line tools y
 
 - Windows 10 (1809) or 11, 64-bit, with [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). Windows 11 includes it.
 - At least one of [Claude Code](https://code.claude.com/docs/en/setup), [Codex](https://github.com/openai/codex), [Antigravity](https://antigravity.google/docs) or [Muse Code](https://dev.meta.ai/docs/muse-code), signed in with your own plan.
+- For PDF and Office text extraction, use Node.js 22.13 or newer. Video frame previews require FFmpeg and a participant that accepts images.
 - For web search, Node.js 20 or newer and Chrome or Edge.
 
 Every question counts against your plans. Three participants mean three requests, and a discussion adds up to three more per round. The number is shown before you send. If you let them talk until they are done there is no set number: they stop by themselves when nobody has anything to add, and you can stop them sooner.
@@ -95,6 +97,7 @@ The page in `web/client` is plain JavaScript that `web/build.cjs` puts into one 
 
 ## Privacy and safety
 
+- Sent files are stored in `data/attachments` outside the message history. File contents shared with participants go to their providers.
 - Meetings and settings stay on your computer in `data`, **unencrypted**. Do not share or commit that folder.
 - When it opens, and once a day after that, the app asks GitHub for the number of the latest version. It sends nothing about you or your meetings. You can switch this off under Settings → Data.
 - Your questions, and the files that participants read, go to their providers through their own tools and under those providers' terms. Search terms go to [Parallel](https://parallel.ai) or [Exa](https://exa.ai).

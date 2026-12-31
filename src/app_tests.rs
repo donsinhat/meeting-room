@@ -166,3 +166,63 @@ fn deleted_text_leaves_the_database_file() {
     drop(db);
     std::fs::remove_file(file).unwrap();
 }
+
+#[test]
+fn project_pages_and_opaque_bytes_are_independent_of_file_size() {
+    use std::fs;
+    let dir = std::env::temp_dir().join(format!("mr-page-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(
+        dir.join("unusual.type"),
+        format!("{}نهاية", "a".repeat(2100000)),
+    )
+    .unwrap();
+    fs::write(dir.join("binary.xyz"), [0, 1, 2, 3, 4, 5]).unwrap();
+    let p = project::Project::new(dir.to_str().unwrap(), false).unwrap();
+    let project::Action::Data(page) = p
+        .run(&json!({"mr":"read","path":"unusual.type","offset":2100000}))
+        .unwrap()
+    else {
+        panic!()
+    };
+    assert_eq!(page["text"], "نهاية");
+    let project::Action::Data(raw) = p
+        .run(&json!({"mr":"read","path":"binary.xyz","offset":3,"raw":true}))
+        .unwrap()
+    else {
+        panic!()
+    };
+    assert_eq!(raw["base64"], "AwQF");
+    assert!(p.run(&json!({"mr":"read","path":"../other.pdf"})).is_err());
+    for file in ["unusual.type", "binary.xyz"] {
+        fs::remove_file(dir.join(file)).unwrap();
+    }
+    fs::remove_dir(dir).unwrap();
+}
+
+#[test]
+fn only_saved_attachments_of_the_requested_room_are_read_and_deletion_reclaims_storage() {
+    let mut app = instance("offline".into());
+    let dir = std::env::temp_dir().join(format!("mr-storage-{}", std::process::id()));
+    app.base = dir.join("session");
+    std::fs::create_dir_all(dir.join("attachments")).unwrap();
+    let id = "b".repeat(48);
+    let path = dir.join("attachments").join(&id);
+    std::fs::write(&path, b"DATA ONLY").unwrap();
+    let rooms = json!([{"id":"A","name":"test","members":[],"log":[{"uploads":[{"name":"sample","id":id},{"name":"other","id":"../escape"}]}]}]);
+    stored(&app, &json!({"op":"save","rev":0,"rooms":rooms})).unwrap();
+    for req in [
+        json!({"attachmentRoom":"B"}),
+        json!({"attachmentRoom":"A","visit":"demo"}),
+        json!({"attachmentRoom":"A","attachmentEnd":0}),
+    ] {
+        assert!(attachments::for_turn(&app, &req).is_empty());
+    }
+    let files = attachments::for_turn(&app, &json!({"attachmentRoom":"A"}));
+    assert_eq!(files.len(), 1);
+    assert_eq!(files[0].read(0, 12000, false).unwrap()["text"], "DATA ONLY");
+    stored(&app, &json!({"op":"save","rev":1,"rooms":[]})).unwrap();
+    assert!(!path.exists());
+    std::fs::remove_dir(dir.join("attachments")).unwrap();
+    std::fs::remove_dir(dir).unwrap();
+}

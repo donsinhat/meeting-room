@@ -601,6 +601,7 @@ function decisionRow(row) {
     .join(" · ");
 }
 const activityLabels = {
+  attachment: ["قراءة المرفق", "Read attachment"],
   read: ["قراءة", "Read"],
   list: ["عرض", "List"],
   search: ["بحث", "Search"],
@@ -629,7 +630,7 @@ function activityDetails(a) {
         `<div>${esc(decisionLabel(v.status) || label(activityLabels[v.op] || v.op))} <bdi>${esc(v.path || "")}</bdi></div>`,
     )
     .join("");
-  return `<details class="activity"><summary>${ic("check")}${a.actions && a.activity?.length ? T("المشروع والمتصفح", "Project and browser") : a.actions ? T("المتصفح", "Browser") : T("المشروع", "Project")} · ${items.length} ${ic("chevron")}</summary>${rows}</details>`;
+  return `<details class="activity"><summary>${ic("check")}${a.actions && a.activity?.length ? T("المشروع والمتصفح", "Project and browser") : a.actions ? T("المتصفح", "Browser") : items.every((v) => v.op === "attachment") ? T("المرفقات", "Attachments") : T("المشروع", "Project")} · ${items.length} ${ic("chevron")}</summary>${rows}</details>`;
 }
 function content(a) {
   if (a.silent)
@@ -657,7 +658,7 @@ function incomplete(a) {
   return `<details class="partial"><summary>${ic("chevron")}${esc(count)} · ${T("عرض الجزء المكتمل فقط", "Show complete sentences only")}</summary><p class="pre" dir="auto">${literalMarkup(a.partial)}</p></details>`;
 }
 function entryHTML(a, j) {
-  if (a.user) return `<div class="mine" id="message${j}">${messageMarkup(a.user)}${showTime(a)}</div>`;
+  if (a.user) return `<div class="mine" id="message${j}">${savedFiles(a, j)}${showTime(a)}</div>`;
   if (a.q) return renderPoll(a, j);
   const i = a.agent;
   if (a.silent)
@@ -859,7 +860,7 @@ function draw() {
  ${
    isolated
      ? ""
-     : `<input id="upload" type="file" multiple hidden onchange="attach(this)"><button id="clip" onclick="$('#upload').click()" data-i="clip" class="guard icon" title="${T("إرفاق ملف نصي", "Attach text")}">${ic("clip")}</button>
+     : `<input id="upload" type="file" multiple hidden onchange="attach(this)"><button id="clip" onclick="$('#upload').click()" data-i="clip" class="guard icon" title="${T("إرفاق ملفات", "Attach files")}">${ic("clip")}</button>
  ${btn(ic("folder") + `<bdi class="wide cut">${literalMarkup(project)}</bdi>`, "projectDialog()", room.project ? "accent guard" : "dim guard", projectAction, room.project ? projectAction : "")}`
  }
  ${btn(ic("poll") + '<span class="tiny">' + T("تصويت", "Poll") + "</span>", "poll()", "pollTrigger accent guard", T("تصويت", "Poll"))}
@@ -949,13 +950,16 @@ function memberState(i) {
   const last = recent.findLast((m) => m.agent === i || m.votes?.some((v) => v.i === i));
   const state = last?.q ? last.votes.find((v) => v.i === i) : last;
   if (!state) return "";
-  return state.pending ? "thinks" : state.error ? "failed" : "done";
+  if (state.pending) return "thinks";
+  if (state.error?.code === "stopped") return "stopped";
+  return state.error ? "failed" : "done";
 }
 const thought = () =>
   '<svg class="thought" viewBox="0 0 34 27" aria-hidden="true"><path d="M9.5 18.5a5.6 5.6 0 0 1-1.7-10.9A7.4 7.4 0 0 1 21 4.6a6 6 0 0 1 7.6 6.5 4 4 0 0 1-2.2 7.4z"/><circle class="puff" cx="10.5" cy="21.8" r="1.9"/><circle class="puff" cx="7.2" cy="25" r="1.2"/><circle class="tick" cx="12.6" cy="11.6" r="1.6"/><circle class="tick" cx="18" cy="11.6" r="1.6"/><circle class="tick" cx="23.4" cy="11.6" r="1.6"/></svg>';
 const stateMarks = {
   thinks: [thought, "يفكر", "Thinking"],
   done: [() => ic("check"), "رد", "Replied"],
+  stopped: [() => "■", "توقف", "Stopped"],
   failed: [() => "!", "ما قدر يرد", "Could not reply"],
 };
 // Only what changed is replaced, so a cloud keeps moving while others answer.
@@ -1050,6 +1054,7 @@ function syncControls() {
   for (const el of document.querySelectorAll("#app .guard, #writer, .roomRow button"))
     el.disabled = wait;
   if (full()) for (const el of document.querySelectorAll(".roomRow .more")) el.disabled = false;
+  for (const el of document.querySelectorAll("#clip, #attached button")) el.disabled = !acceptsFiles();
   $(".settingsLink").disabled = !!rec;
   for (const el of document.querySelectorAll('.tools [onclick="mention()"],[data-reply]'))
     el.disabled = !!rec;
@@ -1239,7 +1244,8 @@ function fileBar() {
     : "";
   const files = r().files;
   $("#attached").innerHTML = files.length
-    ? files
+    ? `<small role="status">${T("المرفقات", "Files")} · ${files.length} — ${T("تُحفظ محليًا وتُشارك مع النماذج عند الإرسال.", "Saved locally and shared with models when sent.")}</small>` +
+      files
         .map((f, i) =>
           btn(
             `<bdi dir="ltr" class="cut">${esc(f.name)}</bdi>` + ic("x"),
@@ -1249,63 +1255,213 @@ function fileBar() {
             T("إزالة المرفق", "Remove file") + " · " + f.name,
           ),
         )
-        .join("") +
-      `<small>${T("سيُحفظ النص ضمن مراجع الاجتماع ويُرسل للنماذج.", "Text is stored as meeting context and sent to models.")}</small>`
+        .join("")
     : "";
   if (saveIssue) showSave();
   else syncControls();
 }
-async function attach(control) {
-  if (hold() || isolated) return;
-  const selected = Array.from(control.files),
-    room = r();
+// Let WebView2 supply File objects. A drop never sends a message or opens a file.
+function acceptsFiles() {
+  return (
+    ready &&
+    !isolated &&
+    !dlg.open &&
+    !document.querySelector("dialog[open]") &&
+    !!$("#upload") &&
+    !rec &&
+    !saveIssue &&
+    !committing &&
+    !loadingFiles &&
+    !awayReason() &&
+    !behind()
+  );
+}
+function attach(control) {
+  if (!acceptsFiles()) return;
+  const files = Array.from(control.files);
   control.value = "";
-  if (!selected.length) return;
-  loadingFiles = true;
-  syncControls();
-  try {
-    const items = [];
-    if (room.files.length + selected.length > 8)
-      throw Error(T("الحد ثمانية مرفقات لكل رسالة.", "Use up to eight attachments per turn."));
-    for (const file of selected) {
-      if (
-        !file.size ||
-        file.size > 120000 ||
-        !/\.(md|txt|markdown|csv|tsv|json|yaml|yml|toml|rs|js|ts|jsx|tsx|css|html|py|sql|xml|log|c|h|cpp|cs|go|java|sh|ps1|kt|swift|dart|vue|rb|ini|svelte)$/i.test(
-          file.name,
-        ) ||
-        /^(?:\.env(?:\.|$)|credentials\.|secrets?\.)/i.test(file.name)
-      )
-        throw Error(
-          T(
-            "اختر ملف نص أو كود غير حساس بحد أقصى 120 كيلوبايت.",
-            "Choose a non-sensitive text or source file up to 120 KB.",
+  addFiles(files);
+}
+function addFiles(files) {
+  if (!files.length || !acceptsFiles()) return;
+  for (const file of files) r().files.push(file);
+  noteError("");
+  fileBar();
+  $("#message")?.focus({ preventScroll: true });
+}
+let dropTimer,
+  dropHint = null,
+  dragDepth = 0;
+function resetDrop() {
+  clearTimeout(dropTimer);
+  dropHint?.remove();
+  dropHint = null;
+  dragDepth = 0;
+}
+function draggedFiles(e) {
+  return (
+    e.dataTransfer &&
+    (Array.from(e.dataTransfer.types || []).includes("Files") || e.dataTransfer.files?.length)
+  );
+}
+function overFiles(e) {
+  if (!draggedFiles(e)) return;
+  e.preventDefault();
+  const allowed = acceptsFiles();
+  e.dataTransfer.dropEffect = allowed ? "copy" : "none";
+  if (!allowed) {
+    resetDrop();
+    return;
+  }
+  // An external drag cancelled by the OS may end without a final dragleave.
+  clearTimeout(dropTimer);
+  dropTimer = setTimeout(resetDrop, 950);
+  if (e.type === "dragenter") dragDepth++;
+  if (!dropHint) {
+    dropHint = document.createElement("div");
+    dropHint.className = "fileDropHint";
+    dropHint.setAttribute("role", "status");
+    dropHint.innerHTML =
+      ic("clip") +
+      "<strong>" +
+      T("أفلت الملفات لإرفاقها بالرسالة", "Drop files to attach them to your message") +
+      "</strong>";
+    document.body.append(dropHint);
+  }
+}
+window.addEventListener("dragenter", overFiles, true);
+window.addEventListener("dragover", overFiles, true);
+window.addEventListener(
+  "dragleave",
+  (e) => {
+    if (
+      dropHint &&
+      (--dragDepth <= 0 ||
+        (e.relatedTarget === null &&
+          (e.clientX <= 0 || e.clientY <= 0 || e.clientX >= innerWidth || e.clientY >= innerHeight)))
+    )
+      resetDrop();
+  },
+  true,
+);
+window.addEventListener("dragend", resetDrop, true);
+window.addEventListener(
+  "keydown",
+  (e) => {
+    if (dropHint && e.key === "Escape") resetDrop();
+  },
+  true,
+);
+window.addEventListener("pointerdown", resetDrop, true);
+window.addEventListener("blur", resetDrop);
+window.addEventListener(
+  "drop",
+  (e) => {
+    resetDrop();
+    if (!draggedFiles(e)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (!acceptsFiles()) return;
+    const items = Array.from(e.dataTransfer.items || []).filter((x) => x.kind === "file");
+    const files = items.length
+      ? items
+          .filter((x) => !x.webkitGetAsEntry?.()?.isDirectory)
+          .map((x) => x.getAsFile())
+          .filter(Boolean)
+      : Array.from(e.dataTransfer.files);
+    addFiles(files);
+    if (files.length < items.length || !files.length)
+      noteError(T("لإضافة مجلد استخدم زر المشروع.", "Use Project to link a folder."));
+  },
+  true,
+);
+
+function sendFile(job, file, index, count) {
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(socketURL());
+    let offset = 0,
+      finished = false,
+      timer;
+    function finish(id) {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      job.cancelUpload = null;
+      ws.close();
+      if (id) resolve({ id, name: file.name, size: file.size });
+      else
+        reject(
+          new Error(
+            T(
+              "تعذّر نقل الملف. تحقّق من المساحة والاتصال وأعد المحاولة.",
+              "File transfer failed. Check disk space and connection, then retry.",
+            ),
           ),
         );
-      const t = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
-      if (t.includes("\0") || !hasText(t))
-        throw Error(T("ملف فارغ أو غير نصّي.", "Empty file or binary data."));
-      items.push({ name: file.name, text: t });
     }
-    const size = [...room.files, ...items].reduce(
-      (n, f) => n + f.name.length + f.text.length + 6,
-      room.context.length,
-    );
-    if (size > 30000)
-      throw Error(
-        T(
-          "تتجاوز مراجع الاجتماع 30 ألف حرف. اختصر المرفقات.",
-          "Keep total references within 30,000 characters.",
+    const arm = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => finish(), 95000);
+    };
+    arm();
+    job.cancelUpload = () => finish();
+    ws.onclose = ws.onerror = () => finish();
+    ws.onopen = () => ws.send(JSON.stringify({ op: "upload", writer: windowWriter, size: file.size }));
+    ws.onmessage = async (e) => {
+      try {
+        if (!job.alive()) return finish();
+        const ack = JSON.parse(e.data);
+        if (ack.id && offset === file.size && /^[a-f0-9]{48}$/.test(ack.id)) return finish(ack.id);
+        if (ack.received !== offset || offset >= file.size) return finish();
+        arm();
+        const pct = Math.floor((100 * offset) / file.size);
+        const label =
+          T("نقل الملف", "Copying file") + " " + (index + 1) + "/" + count + " · " + pct + "%";
+        if (job.label !== label) {
+          job.label = label;
+          syncControls();
+        }
+        const end = Math.min(file.size, offset + 1024 * 1024);
+        const bytes = await file.slice(offset, end).arrayBuffer();
+        if (bytes.byteLength !== end - offset || finished || !job.alive()) return finish();
+        offset = end;
+        ws.send(bytes);
+      } catch {
+        finish();
+      }
+    };
+  });
+}
+
+function savedFiles(a, j) {
+  if (!a.uploads?.length) return messageMarkup(a.user);
+  const body = a.user.split("\n").slice(0, -a.uploads.length).join("\n");
+  return (
+    (body ? messageMarkup(body) : "") +
+    '<div class="savedFiles">' +
+    a.uploads
+      .map((f, k) =>
+        btn(
+          ic("download") + '<bdi dir="auto" class="cut">' + esc(f.name) + "</bdi>",
+          "downloadFile(" + j + "," + k + ")",
+          "outline",
+          T("حفظ نسخة", "Save a copy"),
+          T("تنزيل ", "Download ") + f.name,
         ),
-      );
-    room.files.push(...items);
-    noteError("");
-  } catch (e) {
-    noteError(
-      e instanceof TypeError ? T("استخدم ملفات نصية بترميز UTF-8.", "Use UTF-8 text.") : e.message,
+      )
+      .join("") +
+    "</div>"
+  );
+}
+function downloadFile(j, k) {
+  const { id, name } = r().log[j].uploads[k];
+  if (!/^[a-f0-9]{48}$/.test(id)) return;
+  if (window.meetingDesktop && window.ipc)
+    return window.ipc.postMessage(
+      "save:" + JSON.stringify({ name, attachment: id, lang: T("ar", "en") }),
     );
-  } finally {
-    loadingFiles = false;
-    fileBar();
-  }
+  const link = document.createElement("a");
+  link.href = "/attachments/" + id;
+  link.download = name;
+  link.click();
 }

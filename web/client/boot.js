@@ -154,7 +154,9 @@ async function boot() {
     syncControls();
     if (!isolated) {
       follow();
-      void refresh();
+      void refresh().then(() => {
+        if (ready && !current && needsCodexCheck(r().members)) void refresh();
+      });
       void watchUpdates();
     }
   } catch (e) {

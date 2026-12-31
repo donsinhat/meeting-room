@@ -93,7 +93,7 @@ fs.writeFileSync(
   [
     "Meeting Room contains the following third party work. Names and logos of Claude, OpenAI Codex,\nGoogle Antigravity and Meta Muse Code belong to their owners. This app is not made or endorsed by them.",
     fs.readFileSync(path.join(root, "web", "NOTICES.txt"), "utf8").trim(),
-    "playwright-core\n\n" + texts(path.join(helper, "node_modules", "playwright-core")).join("\n\n"),
+    ...["playwright-core", "pdfjs-dist", "fflate"].map((id) => id + "\n\n" + texts(path.join(helper,"node_modules",id)).join("\n\n")),
     ...[...shared].map(([text, who]) => who.join(", ") + "\n\n" + text),
     "Packages that state a licence without including its text:\n\n" + bare.join("\n"),
   ].join(line) + "\n",

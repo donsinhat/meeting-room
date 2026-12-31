@@ -1,6 +1,10 @@
 // English for every message the program can send. The program answers in Arabic, so meetings saved
 // earlier can be read in either language too. A test fails when a message is missing here.
 const programEnglish = {
+  "المرفق غير متاح.": "The attachment is unavailable.",
+  "تعذّرت قراءة الملف.": "Could not read the file.",
+  "الملف غير متاح.": "The file is unavailable.",
+  "المشروع غير متاح.": "The project is unavailable.",
   "تعذّر تأكيد اشتراك Muse Code. سجّل الدخول بأمر muse login وتحقق من الاشتراك بأمر muse usage ثم حدّث النماذج.":
     "Could not confirm a Muse Code subscription. Run muse login, check your plan with muse usage, then refresh models.",
   "حدّث أداة Muse Code ثم أعد تحديث قائمة النماذج.": "Update Muse Code, then refresh models.",

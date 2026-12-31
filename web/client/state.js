@@ -912,8 +912,21 @@ function modelStatus() {
     ? T("تعذّر تحديث ", "Could not refresh ") + missing.map((k) => providerNames[k]).join(", ")
     : "";
 }
-async function refresh() {
-  if (scanning || isolated) return;
+// One inventory request at a time. Multiple sends while an inactive slot is
+// being verified must never turn into duplicate provider submissions.
+let inventoryRequest = null;
+function refresh() {
+  if (isolated) return Promise.resolve();
+  if (!inventoryRequest)
+    inventoryRequest = refreshInventory().finally(() => {
+      inventoryRequest = null;
+    });
+  return inventoryRequest;
+}
+function needsCodexCheck(indices) {
+  return !isolated && indices.some((i) => info[i]?.provider === "Codex" && !info[i].active);
+}
+async function refreshInventory() {
   scanning = true;
   syncControls();
   if (dlg.open && dlg.classList.contains("settings") && page === 2) settings(2);

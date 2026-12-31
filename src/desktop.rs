@@ -256,6 +256,7 @@ pub fn show(
     let owner = window.hwnd();
     let home = format!("{origin}/");
     let config = root.join("preferences.json");
+    let attachment_root = root.clone();
     let webview = WebViewBuilder::new_with_web_context(&mut profile)
         .with_initialization_script(restore_preferences(&config, &origin))
         .with_url(&home)
@@ -280,7 +281,7 @@ pub fn show(
             }
             s if s.starts_with("save:") => {
                 let saved = proxy.clone();
-                crate::picker::export(&s[5..], owner, move |path| {
+                crate::picker::export(&s[5..], &attachment_root, owner, move |path| {
                     let _ = saved.send_event(Ui::Saved(path));
                 });
             }

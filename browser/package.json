@@ -1,4 +1,8 @@
 {
   "private": true,
-  "dependencies": { "playwright-core": "1.62.1" }
+  "dependencies": {
+    "fflate": "0.8.2",
+    "pdfjs-dist": "5.6.205",
+    "playwright-core": "1.62.1"
+  }
 }

@@ -18,6 +18,7 @@ function stop() {
   const job = current;
   if (job) {
     job.stopped = true;
+    job.cancelUpload?.();
     clearInterval(job.timer);
     current = null;
   }
@@ -215,6 +216,16 @@ function turn(job, i, body, mode, entry, options = {}) {
   };
   const finishAt = options.end ?? r().log.length,
     refs = r().context.length;
+  if (
+    ["initial", "direct", "review", "talk", "outcome"].includes(mode) &&
+    !isolated &&
+    !visit &&
+    job.room.log.some((a) => a.uploads?.length)
+  ) {
+    requestBody.attachmentRoom = job.room.id;
+    requestBody.attachmentFrom = s.offset;
+    requestBody.attachmentEnd = finishAt;
+  }
   job.calls++;
   syncControls();
   return new Promise((resolve, reject) => {
